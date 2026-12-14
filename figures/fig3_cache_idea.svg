@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="960" height="380" fill="#fff"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<text x="480" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">figure 3. the MTP 1 fix: a small cache catches the repeats</text>
+<g font-size="14" text-anchor="middle" fill="#0f172a">
+<rect x="40" y="130" width="150" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="115" y="170" font-weight="700" fill="#1e40af">CPU</text><text x="115" y="192" font-size="12" fill="#1e40af">asks for a k-mer</text>
+<rect x="320" y="110" width="200" height="130" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/><text x="420" y="150" font-weight="700" fill="#166534">k-mer cache</text><text x="420" y="172" font-size="12" fill="#166534">small, fast, next to the CPU</text><text x="420" y="198" font-size="13" font-weight="700" fill="#166534">catches 90.7%</text><text x="420" y="216" font-size="12" fill="#166534">of lookups (repeats)</text>
+<rect x="680" y="110" width="240" height="130" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/><text x="800" y="150" font-weight="700" fill="#9a3412">DRAM hash table</text><text x="800" y="172" font-size="12" fill="#9a3412">gigabytes, slow to reach</text><text x="800" y="198" font-size="13" font-weight="700" fill="#9a3412">only 9.3% get here</text><text x="800" y="216" font-size="12" fill="#9a3412">(first-time k-mers)</text>
+</g>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#a)"><line x1="190" y1="175" x2="318" y2="175"/></g>
+<path d="M520 175 L678 175" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<text x="600" y="165" text-anchor="middle" font-size="12" fill="#9a3412" font-weight="700">miss: long trip</text>
+<path d="M320 128 Q250 80 192 128" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="250" y="80" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">hit: instant answer</text>
+<rect x="40" y="275" width="880" height="80" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="480" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">why it works: 32.8M unique k-mers out of 351.8M total lookups</text>
+<text x="480" y="326" text-anchor="middle" font-size="13" fill="#475569">clinical samples are dominated by a few species, so the same k-mers come back again and again.</text>
+<text x="480" y="344" text-anchor="middle" font-size="12" fill="#475569">(measured finding; later ablation showed pipeline, database-load and huge-page fixes gave most of the final speedup)</text>
+</svg>

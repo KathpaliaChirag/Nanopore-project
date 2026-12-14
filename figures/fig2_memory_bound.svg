@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="960" height="360" fill="#fff"/>
+<text x="480" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">figure 2. what "memory-bound" looks like: the CPU mostly waits</text>
+<text x="40" y="75" font-size="14" font-weight="700" fill="#0f172a">what i assumed</text>
+<text x="40" y="95" font-size="12" fill="#475569">"the maths is heavy, so make the computing faster"</text>
+<rect x="40" y="108" width="880" height="36" rx="6" fill="#e2e8f0"/>
+<rect x="40" y="108" width="640" height="36" rx="6" fill="#2563eb"/>
+<text x="360" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">computing</text>
+<text x="800" y="132" text-anchor="middle" font-size="13" fill="#334155">waiting</text>
+<text x="40" y="195" font-size="14" font-weight="700" fill="#0f172a">what profiling actually showed</text>
+<text x="40" y="215" font-size="12" fill="#475569">tiny slivers of work, then a long wait for DRAM, over and over (illustrative, not to scale)</text>
+<rect x="40" y="228" width="880" height="36" rx="6" fill="#fed7aa"/>
+<g fill="#2563eb"><rect x="40" y="228" width="26" height="36" rx="4"/><rect x="178" y="228" width="26" height="36" rx="4"/><rect x="316" y="228" width="26" height="36" rx="4"/><rect x="454" y="228" width="26" height="36" rx="4"/><rect x="592" y="228" width="26" height="36" rx="4"/><rect x="730" y="228" width="26" height="36" rx="4"/><rect x="868" y="228" width="26" height="36" rx="4"/></g>
+<g font-size="11" text-anchor="middle" fill="#9a3412" font-weight="700"><text x="122" y="251">wait for DRAM</text><text x="260" y="251">wait for DRAM</text><text x="398" y="251">wait for DRAM</text><text x="536" y="251">wait for DRAM</text><text x="674" y="251">wait for DRAM</text><text x="812" y="251">wait for DRAM</text></g>
+<rect x="40" y="290" width="14" height="14" fill="#2563eb"/><text x="62" y="302" font-size="12" fill="#334155">CPU doing real work</text>
+<rect x="210" y="290" width="14" height="14" fill="#fed7aa"/><text x="232" y="302" font-size="12" fill="#334155">CPU idle, waiting for data to arrive from main memory</text>
+<text x="480" y="340" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">a chef who cooks in two seconds but walks across town for every ingredient: fix the walking, not the cooking</text>
+</svg>

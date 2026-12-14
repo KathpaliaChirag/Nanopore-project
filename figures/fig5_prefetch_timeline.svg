@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="960" height="400" fill="#fff"/>
+<text x="480" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">figure 5. why prefetching could help: hide the load behind other work</text>
+<text x="30" y="72" font-size="14" font-weight="700" fill="#0f172a">without prefetch: the router decides, then the model waits for the copy</text>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<rect x="30" y="85" width="170" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="115" y="112" fill="#1e40af">layer N computes</text>
+<rect x="205" y="85" width="90" height="44" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="250" y="112" fill="#5b21b6">router</text>
+<rect x="300" y="85" width="300" height="44" rx="6" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/><text x="450" y="112" fill="#9a3412">STALL: load chosen experts</text>
+<rect x="605" y="85" width="170" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="690" y="112" fill="#1e40af">experts compute</text>
+</g>
+<text x="30" y="190" font-size="14" font-weight="700" fill="#0f172a">with prefetch: a small predictor guesses early, the copy overlaps the compute</text>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<rect x="30" y="203" width="170" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="115" y="230" fill="#1e40af">layer N computes</text>
+<rect x="205" y="203" width="90" height="44" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="250" y="230" fill="#5b21b6">router</text>
+<rect x="300" y="203" width="170" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="385" y="230" fill="#1e40af">experts compute</text>
+<rect x="60" y="256" width="410" height="26" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/><text x="265" y="274" fill="#166534">prefetch: guessed experts load in the background</text>
+</g>
+<rect x="475" y="203" width="300" height="44" rx="6" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/><text x="625" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">time saved: no stall</text>
+<rect x="30" y="310" width="900" height="70" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+<text x="480" y="337" text-anchor="middle" font-size="14" font-weight="700" fill="#713f12">but a wrong guess wastes bandwidth and can evict a useful expert, so it can make things slower</text>
+<text x="480" y="360" text-anchor="middle" font-size="13" fill="#713f12">one paper on the reading list saw exactly this on single-stream decoding. so the experiment decides, not the idea.</text>
+</svg>

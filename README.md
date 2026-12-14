@@ -1,84 +1,170 @@
+﻿<div align="center">
+
 # Nanopore Project
 
-We're making a clinical nanopore sequencing pipeline for ESKAPE pathogen ID faster and smaller, under Prof. Kolin Paul.
+**making DNA-based infection ID faster by fixing the real bottleneck: waiting on memory**
 
-```mermaid
-flowchart LR
-    P[patient sample] --> D["Dorado — GPU basecaller"]
-    D --> K["Kraken2 — CompactHashTable::Get()"]
-    K --> R[species report]
-    T1["Thesis 1: Adaptive K-mer Cache"] -.optimises.-> K
-    T2["Thesis 2: Cell-Width + Double Hashing"] -.optimises.-> K
-    K -.benchmarked against.-> CF[Centrifuge]
-```
+*Chirag Kathpalia Â· supervised by Prof. Kolin Paul*
 
-Two Kraken2 lookups sit on the critical path: `CompactHashTable::Get()` for the reference hash table, and everything sitting in front of it in the memory hierarchy. Both thesis pieces below attack that path from a different angle, and both need to beat Centrifuge, not just the unoptimised baseline.
+`MTP 1: complete, graded 10/10` &nbsp;Â·&nbsp; `MTP 2: started, reading phase`
 
-## Status: back on kraken2/dorado, as of 2026-07-25
-
-This project has pivoted twice. It started on Dorado/Kraken2 profiling, moved to a Mamba-as-MHA exploration on 2026-07-04, then moved back on 2026-07-25 after Prof. Kolin Paul emailed asking to continue the summer work toward two thesis pieces. That email is the reason everything below exists: he wants the summer's cache-miss diagnosis and the cell-width experiment turned into two complete, Centrifuge-benchmarked contributions.
-
-**If you're picking this up cold**, the fastest way in: read `reports/SUMMER_REPORT.md` for the profiling story (why Kraken2 is memory-bound, not compute-bound), then `dorado-kraken-research/docs/reports/kraken2opti_report.tex` for the cell-width-reduction result that grew out of it, then come back here for what's still open.
-
-## The two thesis pieces
-
-Both extend work that's already done. Neither starts from zero.
-
-### Thesis 1: Hardware-Aware Adaptive K-mer Cache
-
-This extends **Patch 4**, the thread-local k-mer cache Kolin sir designed over the summer (`dorado-kraken-research/CLAUDE.md`, §"Kraken2 Optimisation Design"). Here's the summer measurement that makes this worth doing: **90.7% of hash-table lookups in a run repeat a k-mer already seen** (32.8M unique of 351.8M total). Clinical samples have a dominant species, so a small cache in front of `Get()` catches almost all of the repeat traffic before it ever touches DRAM. Sir wants it built out properly, not just as a flat direct-mapped cache:
-
-- baseline it as **4-way set-associative**
-- add **LLC-topology-aware cache sizing**. Luna's 210MB shared L3 and Orion's 4MB SLC want very different cache footprints, so the cache shouldn't be one fixed size
-- add a **biology-dependent adaptive eviction policy**. k-mer access isn't uniform, it's skewed toward whichever species dominates the sample, so eviction should learn that skew rather than assume it away
-
-### Thesis 2: Cell-Width Reduction + Double Hashing
-
-This extends the completed cell-width experiment: shrinking Kraken2's compact-hash cell from the stock 32 bits to 24 or 16 bits, which cuts an ESKAPE-panel database by 25% or 50% respectively. The joint report (`kraken2opti_report.tex`, with Chirag Suthar) formalises *why* this works, an exponential false-positive law, `FP ≈ p·2⁻ᵇ`, that predicts a sharp accuracy cliff at ≈13 check bits, confirmed on a 1,728-run cross-hardware sweep. **24-bit is a lossless drop-in; 16-bit needs a confidence threshold (`-T 0.05`) to stay accurate.**
-
-Sir's email said "complete the three items of future work" for this piece. Those three items are §5 of `kraken2opti_report.tex`, and here's what each one means for this thesis:
-
-| # | Future-work item | What it means here |
-|---|---|---|
-| 1 | Latency-hiding lookup cache | Shared with Thesis 1. The summer's thread-local design and the report's 4-way LRU design were built independently and should merge into one implementation instead of two |
-| 2 | Switch probing scheme (linear → double hashing) | Kraken2 defaults to linear probing, not double hashing (`kraken2_optimisation_report.md` §2.2). Double hashing cuts the expected probe length `p` from ≈6 to ≈2.5 at the same load factor, which shifts the false-positive cliff down by ≈1.3 bits, enough to make 16-bit safe *without* a threshold |
-| 3 | Bitmask cell | A 6-bit-per-organism value packed into the cell, so one `Get()` call answers "which panel members does this k-mer belong to" for all six ESKAPE organisms at once, instead of one taxon ID |
-
-> [!NOTE]
-> A fourth report bullet, extending panel coverage and upstreaming the 16/24-bit cells to mainline Kraken2, exists too, but it's housekeeping, not one of "the three."
-
-### Both theses, one baseline: Centrifuge
-
-Neither thesis has been benchmarked against Centrifuge yet. Every number so far compares Kraken2 against itself. Centrifuge uses a compressed FM-index instead of a hash table (smaller, slower lookups, the opposite trade-off), which makes it the natural adversary for both "smaller database" and "smarter cache."
-
-## What's done vs. what's open
-
-**Done, measured, not projected:** the Dorado GPU profiling, the six-database accuracy/cache-cliff sweep across Luna and Orion, and the cell-width experiment itself (24-bit and 16-bit cells, 1,728-run cross-hardware validation). See `reports/SUMMER_REPORT.md` and `dorado-kraken-research/README.md` for the full data.
-
-**Open:**
-- Building the two theses above. Neither has started
-- Setting up Centrifuge as a comparison baseline
-- Applying `kraken2_opt_v1.patch` and measuring the real delta. This was the top-priority item before the Mamba pivot and is still sitting there underneath the new thesis work
-- Sir also suggested asking LLMs for more ideas on both pieces, worth doing before locking in scope
-
-## Paused: Mamba as MHA
-
-Can **Mamba** (a state-space sequence model) be reformulated to run as an **MHA (multi-head attention)**-shaped computation, so it rides the same hardware-optimised path (GEMM/tensor cores) that chips already build for attention, instead of Mamba's own slower custom scan kernel? That question is on hold, not dropped. It was the active focus from 2026-07-04 to 2026-07-25.
-
-Start here when it picks back up: **[`MAMBA_MHA_EXPLAINER.md`](MAMBA_MHA_EXPLAINER.md)**, a long-form, code-embedded study document written for zero ML background, covering sequence models from first principles up through the Mamba-2 "State Space Duality" proof.
-
-## Repository map
-
-| Path | What's there |
-|---|---|
-| [`reports/SUMMER_REPORT.md`](reports/SUMMER_REPORT.md) | The profiling narrative: why Dorado is GPU-bound and Kraken2 is memory-bound, in prose |
-| [`reports/`](reports/) | Weekly and summer status reports (`SUMMER_REPORT.md`, `WEEK1_REPORT.md`, `WEEK2_REPORT.md`) |
-| [`planning/`](planning/) | Weekly plans, idea catalogs, and research notes (`mtpweek1plan.md`, `mtpweek2.md`, `week4plan.md`, etc.) |
-| [`presentations/`](presentations/) | Slide decks and presentation source material |
-| [`dorado-kraken-research/`](dorado-kraken-research/) | All Dorado/Kraken2 profiling data, patches, and reports. See its own `README.md` for the full 15-section writeup |
-| [`dorado-kraken-research/docs/reports/kraken2opti_report.tex`](dorado-kraken-research/docs/reports/kraken2opti_report.tex) | The cell-width-reduction report (with Chirag Suthar), the source for Thesis 2 and the "three items of future work" |
-| [`MAMBA_MHA_EXPLAINER.md`](MAMBA_MHA_EXPLAINER.md) | The paused Mamba-as-attention direction |
+</div>
 
 ---
 
-Supervisor: **Kolin sir** (Prof. Kolin Paul).
+## the short version
+
+i spent MTP 1 making software that identifies bacteria from DNA run faster. the main thing i learned is that the code was not slow because the maths was hard. it was slow because it kept **waiting for data to arrive from memory**.
+
+MTP 2 takes that same lesson to a much hotter topic: large language models built from many small "expert" networks. same problem, new setting. the question is no longer *which k-mer do i fetch*, it is *which expert do i fetch, and when*.
+
+this README tells the whole story: what MTP 1 was, what i found, why that leads to MTP 2, and what i will look into next. no machine learning or biology background needed. every term is explained the first time it shows up.
+
+![the MTP 1 pipeline](figures/fig1_pipeline.svg)
+
+---
+
+## part 1: what MTP 1 was
+
+### the problem in plain words
+
+when a patient has a serious infection, doctors want to know **which bacteria** are in the sample, fast. a nanopore sequencer reads the DNA straight from the sample. software then has to work out which species those DNA reads came from. the dangerous hospital bacteria are called **ESKAPE** pathogens, and they were the target.
+
+the pipeline has two steps:
+
+| step | tool | what it does | runs on |
+|---|---|---|---|
+| 1 | **Dorado** | turns the raw electrical signal into DNA letters (basecalling) | GPU |
+| 2 | **Kraken2** | decides which species each piece of DNA belongs to | CPU |
+
+Kraken2 works by chopping each read into short pieces called **k-mers** and looking each one up in a giant table (a hash table) of known species. millions of reads, hundreds of millions of lookups.
+
+### the thing i got wrong first
+
+my first guess was the usual one: *"this is a lot of computation, so we need faster computation."* that guess was wrong.
+
+profiling showed Kraken2 is **memory-bound**. the processor does almost nothing most of the time. it sits idle while a lookup travels out to main memory (DRAM) and comes back. a lookup into a table that is gigabytes big is a cache miss almost every time, and one miss costs hundreds of cycles of doing nothing.
+
+![what memory-bound looks like](figures/fig2_memory_bound.svg)
+
+> **analogy.** a chef who cooks in two seconds but walks to a warehouse across town for every ingredient. making the chef faster changes nothing. you fix the walking.
+
+### what i built and found
+
+- **a k-mer cache.** in a run, **90.7% of lookups repeat a k-mer already seen** (32.8M unique out of 351.8M total). a small cache next to the CPU catches those repeats before they ever reach DRAM. clinical samples are dominated by a few species, so repeats are the rule.
+- **a smaller database (cell-width reduction).** shrinking each table cell from 32 bits to 24 or 16 bits cuts the database by 25% or 50%. 24-bit is lossless. 16-bit needs a confidence threshold to stay accurate. a formula for the false-positive rate predicts a sharp accuracy cliff at about 13 check bits, and a 1,728-run sweep across hardware confirmed it (joint report with Chirag Suthar).
+- **a cache simulator study.** i used the Sniper simulator to study how cache associativity changes behaviour, so the design is not tied to one machine.
+- **a pipeline speedup, and an honest surprise.** a series of fixes took stock Kraken2 **1.8x to 4.4x faster** on a large run and **10x to 17x faster** on small read counts, with byte-identical output in every tested case. when i ablated the pieces, the 4-way cache was **not** the cause. the real wins came from fixing the pipeline, the database load and huge pages. memory-mapping the database (`-M`) alone was worth 12 to 14x on large databases. i kept those results because they were measured, even though they contradicted what i expected.
+
+![the k-mer cache idea](figures/fig3_cache_idea.svg)
+
+*caveat: these numbers come from one machine with a warm cache, so treat them as findings from that setup, not universal constants.*
+
+### where everything lives
+
+all of MTP 1 is archived in [`mtp1/`](mtp1/). start with [`mtp1/README.md`](mtp1/README.md).
+
+| folder | what it holds |
+|---|---|
+| [`mtp1/dorado-kraken-research/`](mtp1/dorado-kraken-research/) | profiling, patches, the cell-width report, MTP 1 meeting minutes |
+| [`mtp1/cache_simulation/`](mtp1/cache_simulation/) | the Sniper simulator work |
+| [`mtp1/plan_paper/`](mtp1/plan_paper/) | the paper-push build and `command_log.md`, a receipt of every command run |
+| [`mtp1/planning/`](mtp1/planning/) | weekly plans and idea notes |
+| [`mtp1/reports/`](mtp1/reports/) | summer, week, and end-term reports |
+| [`mtp1/presentations/`](mtp1/presentations/) | slide decks |
+| [`mtp1/MAMBA_MHA_EXPLAINER.md`](mtp1/MAMBA_MHA_EXPLAINER.md) | a paused side direction (Mamba as attention), kept with its `assets/` |
+
+---
+
+## part 2: why MTP 2, and why now
+
+at the 13 Oct meeting (10:30 am, notes in [`meeting_minutes.md`](meeting_minutes.md)) sir said it directly: **latency was the bottleneck**, and the same tools, prefetching and smart caching, apply somewhere bigger. his chosen setting is **MoE language models**, explicitly *generic MoE, not kraken2*.
+
+### MoE, from zero
+
+a normal language model runs *all* of its numbers for every word it reads. a **Mixture of Experts (MoE)** model is split into many small networks called **experts**, and a small **router** picks only a few of them for each token (a token is a small piece of text).
+
+![a Mixture-of-Experts layer and where the experts live](figures/fig4_moe.svg)
+
+the model sir named has **128 experts per layer and uses the top 8**. that is a 30-billion-parameter model that behaves, per token, like a much smaller one. cheap to compute, which is why MoE is popular.
+
+### the memory problem (this is the same story again)
+
+all 128 experts must live somewhere, and they are huge. **they do not all fit in fast memory** (GPU memory). the rest sit in slower memory (CPU DRAM or disk). the router only tells you which experts it needs *at the moment it decides*, and by then it is too late: the model stops and waits while the chosen expert is copied in.
+
+| | MTP 1 (Kraken2) | MTP 2 (MoE) |
+|---|---|---|
+| the thing being fetched | a table cell for a k-mer | an expert's weights |
+| where it waits | DRAM | slow memory to GPU |
+| what a miss costs | hundreds of idle cycles | the whole model stalls |
+| the two levers | cache it, prefetch it | cache it, prefetch it |
+| the hard part | repeats are skewed toward dominant species | picking the next expert is hard to predict |
+
+![why prefetching could help](figures/fig5_prefetch_timeline.svg)
+
+> **the one-line version of sir's idea:** if a small network in front can guess the two or three experts a token is most likely to use, we can start loading them before the router even finishes. keep the likely ones in fast memory. this is the "quick and dirty estimate" on page 1 of the notes.
+
+---
+
+## part 3: what i will look into
+
+two questions, straight from the meeting:
+
+1. **predict and prefetch.** can we guess which experts are coming next, early enough to load them in time? and when does that guess *hurt* instead of help? (one paper on my list found prefetching actually slowed single-stream decoding, so this is a real open question, not a given.)
+2. **what should the cache hold?** what belongs in the expert cache and the KV cache (the saved attention data for earlier tokens), and what should be thrown out first?
+
+**the plan**, in order:
+
+![the MTP 2 roadmap](figures/fig6_roadmap.svg)
+
+
+| stage | what | where |
+|---|---|---|
+| 1. study | ML basics, transformers, MoE, KV cache, llama.cpp, seven papers | [`reading_list.md`](reading_list.md) |
+| 2. look inside a real model | run Qwen3-30B-A3B (48 layers, 128 experts, 8 active) on llama.cpp and read its routing and cache code | `reading_list.md`, stage 4 |
+| 3. record real behaviour | log the top-8 expert IDs for every layer on real text | stage 6 |
+| 4. simulate | a small C++ simulator comparing an LRU cache against predict-and-prefetch, measuring hit rate and load time | stage 6 |
+| 5. decide | take the numbers to sir and decide whether prefetching is worth building into llama.cpp | next meeting |
+
+the code base is **llama.cpp**, an open-source engine for running language models. changes would go in its routing layer and its KV layer. it already has an experimental expert cache, but i saw no predictive prefetch in the 14 December code, so that gap is what i am aiming at.
+
+**method note.** i did the same thing in MTP 1: measure first, simulate before building, and report results that contradict my guess. the Sniper work and the ablation that cleared the 4-way cache are why i trust that order.
+
+**where things stand:** reading phase. sir asked me to start initial study and reading. next meeting is **28 Dec**, when sir is back. open question for him: what does "AUX -> small experts" in the notes mean?
+
+---
+
+## map of this repo
+
+```
+Nanopore-project/
+â”œâ”€â”€ README.md              you are here
+â”œâ”€â”€ reading_list.md        MTP 2 study plan, stage by stage, with self-checks
+â”œâ”€â”€ meeting_minutes.md     MTP 2 meeting notes (13 Oct kickoff, more to come)
+â”œâ”€â”€ meeting_images/        scans of sir's handwritten meeting notes
+â”œâ”€â”€ CLAUDE.md              guidance for the Claude Code assistant
+â””â”€â”€ mtp1/                  everything from MTP 1, archived
+```
+
+new MTP 2 plans, code, and reports go in the repo root next to these files.
+
+## glossary
+
+| word | meaning |
+|---|---|
+| **k-mer** | a short fixed-length piece of a DNA read |
+| **hash table** | a lookup table that finds an entry by computing where it lives |
+| **cache miss** | the data was not in the fast nearby memory, so the CPU waits for DRAM |
+| **memory-bound** | speed is limited by waiting on memory, not by computation |
+| **prefetch** | loading data before it is asked for |
+| **token** | a small piece of text a language model reads |
+| **expert** | one small neural network inside an MoE model |
+| **router** | the small network that picks which experts handle a token |
+| **KV cache** | saved attention data for earlier tokens, so they are not recomputed |
+| **llama.cpp** | open-source program for running language models locally |
+
+## conventions
+
+- paths written inside old MTP 1 documents (like `reports/SUMMER_REPORT.md`) are relative to `mtp1/`. prepend `mtp1/` when opening them from the repo root.
+- raw sequencing data, large binaries and benchmark dumps are git-ignored, see `.gitignore`.
+

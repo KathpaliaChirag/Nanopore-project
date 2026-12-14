@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="960" height="440" fill="#fff"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<text x="480" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">figure 4. a Mixture-of-Experts layer, and where the experts live</text>
+<g font-size="14" text-anchor="middle" fill="#0f172a">
+<rect x="30" y="120" width="120" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="90" y="150" font-weight="700">token</text><text x="90" y="170" font-size="12" fill="#475569">a piece of text</text>
+<rect x="210" y="105" width="130" height="100" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/><text x="275" y="145" font-weight="700" fill="#5b21b6">router</text><text x="275" y="167" font-size="12" fill="#5b21b6">picks top 8</text><text x="275" y="185" font-size="12" fill="#5b21b6">of 128 experts</text>
+<rect x="640" y="120" width="120" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="700" y="150" font-weight="700" fill="#166534">combine</text><text x="700" y="170" font-size="12" fill="#166534">weighted sum</text>
+<rect x="810" y="120" width="120" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="870" y="150" font-weight="700">next layer</text><text x="870" y="170" font-size="12" fill="#475569">x 48 layers</text>
+</g>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#a)"><line x1="150" y1="155" x2="208" y2="155"/><line x1="760" y1="155" x2="808" y2="155"/></g>
+<g stroke="#7c3aed" stroke-width="2" marker-end="url(#a)"><line x1="340" y1="140" x2="398" y2="118"/><line x1="340" y1="170" x2="398" y2="192"/></g>
+<g font-size="12" text-anchor="middle" font-weight="700">
+<rect x="400" y="95" width="70" height="46" rx="8" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/><text x="435" y="123" fill="#5b21b6">expert 3</text>
+<rect x="480" y="95" width="70" height="46" rx="8" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/><text x="515" y="123" fill="#5b21b6">expert 41</text>
+<rect x="400" y="170" width="70" height="46" rx="8" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/><text x="435" y="198" fill="#5b21b6">expert 77</text>
+<rect x="480" y="170" width="70" height="46" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/><text x="515" y="198" fill="#94a3b8">expert 7</text>
+<text x="595" y="123" fill="#64748b">...</text><text x="595" y="198" fill="#64748b">...</text>
+</g>
+<text x="515" y="238" text-anchor="middle" font-size="12" fill="#475569">solid = picked and run &#160;Â·&#160; dashed = not picked (still must be stored)</text>
+<rect x="30" y="270" width="900" height="150" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="480" y="296" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">the catch: all 128 experts must be stored, but fast memory only holds a few</text>
+<g font-size="13" text-anchor="middle">
+<rect x="60" y="312" width="360" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="240" y="338" font-weight="700" fill="#1e40af">GPU memory: fast, small</text><text x="240" y="360" font-size="12" fill="#1e40af">holds only some experts right now</text><text x="240" y="380" font-size="12" font-weight="700" fill="#1e40af">expert here = instant</text>
+<rect x="540" y="312" width="360" height="90" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/><text x="720" y="338" font-weight="700" fill="#9a3412">CPU DRAM / disk: big, slow</text><text x="720" y="360" font-size="12" fill="#9a3412">holds the rest of the model</text><text x="720" y="380" font-size="12" font-weight="700" fill="#9a3412">expert here = model stalls while it copies</text>
+</g>
+<path d="M540 357 L422 357" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<text x="481" y="349" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">copy in</text>
+</svg>
+
