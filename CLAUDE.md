@@ -4,7 +4,11 @@ this file gives Claude Code (claude.ai/code) guidance for working with code in t
 
 ---
 
-## Repo layout (pivoted back 2026-07-25)
+## Top-level split (2026-12-14)
+
+MTP 1 finished (graded 10/10) and MTP 2 has a new scope. everything from MTP 1 moved into `mtp1/`. MTP 2 has no folder of its own: its work lives at the repo root next to `README.md` (which doubles as the MTP 2 README). **every path in the rest of this file is relative to `mtp1/`** (e.g. `dorado-kraken-research/CLAUDE.md` is really `mtp1/dorado-kraken-research/CLAUDE.md`). MTP 2 scope is not decided yet, see root `README.md`.
+
+## Repo layout (pivoted back 2026-07-25) - paths relative to mtp1/
 
 the project pivoted to Mamba-as-MHA on 2026-07-04. then Kolin sir emailed 2026-07-25 asking to continue the summer work toward two thesis pieces, so the project pivoted back to the kraken2/dorado thesis work. both directions are real; only one is active at a time.
 

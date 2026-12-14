@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#565A60"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F9E6D"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D92B3A"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="60" y="72" font-size="56" font-weight="700" fill="#12141A">Why double hashing causes more cache misses</text>
+
+<!-- shared chain -->
+<g stroke="#565A60" stroke-width="4" fill="none" marker-end="url(#a)">
+<path d="M960 170V200"/><path d="M960 270V300"/><path d="M960 370V405"/>
+</g>
+<rect x="660" y="100" width="600" height="70" rx="16" fill="#12141A"/>
+<text x="960" y="146" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">Hash the k-mer to slot i</text>
+<rect x="560" y="200" width="800" height="70" rx="16" fill="#EAF0FE" stroke="#2F6FED" stroke-width="4"/>
+<text x="960" y="246" font-size="30" font-weight="700" fill="#1E4FB8" text-anchor="middle">Fetch the 64-byte cache line holding slot i</text>
+<rect x="560" y="300" width="800" height="70" rx="16" fill="#EAF0FE" stroke="#2F6FED" stroke-width="4"/>
+<text x="960" y="346" font-size="30" fill="#12141A" text-anchor="middle">A cell is 4 bytes, so one line holds 16 consecutive cells</text>
+<path d="M960 398L1230 470L960 542L690 470z" fill="#FFF1E3" stroke="#FB923C" stroke-width="4"/>
+<text x="960" y="462" font-size="29" font-weight="700" fill="#B45309" text-anchor="middle">Slot taken?</text>
+<text x="960" y="498" font-size="26" fill="#B45309" text-anchor="middle">collision: probe again</text>
+
+<!-- branches -->
+<g fill="none" stroke-width="4">
+<path d="M690 470H480V570" stroke="#1F9E6D" marker-end="url(#g)"/>
+<path d="M1230 470H1440V570" stroke="#D92B3A" marker-end="url(#r)"/>
+</g>
+<text x="640" y="454" font-size="26" font-weight="700" fill="#565A60" text-anchor="middle">yes</text>
+<text x="1280" y="454" font-size="26" font-weight="700" fill="#565A60" text-anchor="middle">yes</text>
+
+<!-- linear lane -->
+<rect x="200" y="570" width="560" height="60" rx="30" fill="#1F9E6D"/>
+<text x="480" y="611" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">Linear probing</text>
+<g stroke="#1F9E6D" stroke-width="4" fill="none" marker-end="url(#g)"><path d="M480 630V655"/><path d="M480 735V765"/><path d="M480 845V875"/></g>
+<rect x="200" y="655" width="560" height="80" rx="16" fill="#fff" stroke="#1F9E6D" stroke-width="4"/>
+<text x="480" y="706" font-size="30" fill="#12141A" text-anchor="middle">Next slot = i + 1</text>
+<rect x="200" y="765" width="560" height="80" rx="16" fill="#fff" stroke="#1F9E6D" stroke-width="4"/>
+<text x="480" y="815" font-size="28" fill="#12141A" text-anchor="middle">Right next to i: inside the same line</text>
+<rect x="200" y="875" width="560" height="110" rx="16" fill="#E6F5EF" stroke="#1F9E6D" stroke-width="5"/>
+<text x="480" y="922" font-size="32" font-weight="700" fill="#047857" text-anchor="middle">Already fetched: no new miss</text>
+<text x="480" y="962" font-size="26" fill="#12141A" text-anchor="middle">extra probes are nearly free</text>
+
+<!-- double lane -->
+<rect x="1160" y="570" width="560" height="60" rx="30" fill="#D92B3A"/>
+<text x="1440" y="611" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">Double hashing</text>
+<g stroke="#D92B3A" stroke-width="4" fill="none" marker-end="url(#r)"><path d="M1440 630V655"/><path d="M1440 735V765"/><path d="M1440 845V875"/></g>
+<rect x="1160" y="655" width="560" height="80" rx="16" fill="#fff" stroke="#D92B3A" stroke-width="4"/>
+<text x="1440" y="706" font-size="30" fill="#12141A" text-anchor="middle">Next slot = i + step (second hash)</text>
+<rect x="1160" y="765" width="560" height="80" rx="16" fill="#fff" stroke="#D92B3A" stroke-width="4"/>
+<text x="1440" y="815" font-size="28" fill="#12141A" text-anchor="middle">Independent random slot, far from i</text>
+<rect x="1160" y="875" width="560" height="110" rx="16" fill="#FCE9EB" stroke="#D92B3A" stroke-width="5"/>
+<text x="1440" y="922" font-size="32" font-weight="700" fill="#B01E2C" text-anchor="middle">A different line: new cache miss</text>
+<text x="1440" y="962" font-size="26" fill="#12141A" text-anchor="middle">every extra probe is another fetch</text>
+
+<!-- middle verdict -->
+<rect x="800" y="700" width="320" height="200" rx="18" fill="#F3F4F6" stroke="#9A9DA3" stroke-width="3"/>
+<text x="960" y="755" font-size="26" font-weight="700" fill="#12141A" text-anchor="middle">Measured result</text>
+<text x="960" y="805" font-size="28" fill="#047857" font-weight="700" text-anchor="middle">5.5x fewer probes</text>
+<text x="960" y="850" font-size="28" fill="#B01E2C" font-weight="700" text-anchor="middle">5.7x more misses</text>
+<text x="960" y="885" font-size="22" fill="#565A60" text-anchor="middle">(double vs linear)</text>
+<text x="960" y="1040" font-size="26" fill="#565A60" text-anchor="middle">A miss costs far more than a probe, so fewer probes did not pay off.</text>
+</svg>

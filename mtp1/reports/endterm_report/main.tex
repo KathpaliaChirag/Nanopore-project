@@ -1,0 +1,512 @@
+\documentclass[10.5pt]{article}
+
+% ---- geometry & general ----
+\usepackage[a4paper,margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{adjustbox}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,patterns}
+\usepackage[hidelinks]{hyperref}
+
+% ---- pure black/white/gray palette ----
+\definecolor{inkblack}{RGB}{0,0,0}
+\definecolor{lightgray}{RGB}{228,228,228}
+\definecolor{g1}{gray}{0.80}
+\definecolor{g2}{gray}{0.66}
+\definecolor{g3}{gray}{0.52}
+\definecolor{g4}{gray}{0.40}
+\definecolor{g5}{gray}{0.27}
+\definecolor{g6}{gray}{0.13}
+\hypersetup{colorlinks=true, linkcolor=inkblack, citecolor=inkblack, urlcolor=inkblack,
+  pdftitle={Hardware-Aware Cache and Hash-Table Optimization of Kraken2},
+  pdfauthor={Chirag Kathpalia, Chirag Suthar}}
+\color{inkblack}
+
+% ---- grayscale chart style ----
+\pgfplotsset{
+  grayaxis/.style={
+    font=\footnotesize, tick align=outside, grid=major,
+    major grid style={line width=.25pt, draw=black!14},
+    axis line style={draw=black!70, line width=.5pt},
+    tick style={draw=black!70},
+    label style={font=\footnotesize}, tick label style={font=\scriptsize},
+    legend style={font=\scriptsize, draw=black!40, fill=white, rounded corners=1pt},
+  }
+}
+
+% ---- headings ----
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.55em}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.35em}
+
+% ---- header/footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+\fancyhead[L]{\footnotesize\textsc{ESKAPE Nanopore Pipeline}}
+\fancyhead[R]{\footnotesize\textsc{Hardware-Aware Kraken2 Optimization}}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancyfoot[R]{\footnotesize M.Tech Project I}
+
+\captionsetup{labelfont=bf,font=footnotesize,labelsep=period,justification=raggedright,singlelinecheck=false}
+
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newenvironment{honestbox}[1]{%
+  \begin{tcolorbox}[breakable,boxrule=0.6pt,colframe=inkblack,colback=white,
+    left=7pt,right=7pt,top=5pt,bottom=5pt,arc=0pt,before skip=8pt,after skip=8pt,
+    title={\footnotesize\bfseries #1},fonttitle=\footnotesize,coltitle=inkblack,
+    colbacktitle=lightgray,boxsep=2pt]
+}{\end{tcolorbox}}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\linespread{1.02}
+
+\begin{document}
+
+% ================= COMPACT HEADER =================
+\begin{center}
+{\LARGE\bfseries Hardware-Aware Cache and Hash-Table Optimization\\[0.14cm] of Kraken2 Classification for the ESKAPE Nanopore Pipeline}\\[0.35cm]
+{\normalsize M.Tech Project I Report (COD8092), summer track, Dell i7-11700 testbed}\\[0.4cm]
+{\small Chirag Kathpalia (2025MCS2098) \quad $\cdot$ \quad Chirag Suthar (2025MCS2105)}\\[0.1cm]
+{\small under the guidance of \textbf{Prof.\ Kolin Paul} \quad $\vert$ \quad Department of Computer Science and Engineering, IIT Delhi}\\[0.1cm]
+{\small Autumn 2026}
+\end{center}
+
+\vspace{0.25cm}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.1cm}
+
+{\small\textbf{Abstract.} Oxford Nanopore metagenomics for ESKAPE pathogen identification runs in two stages: a GPU neural basecaller, then \textbf{Kraken2}, a CPU $k$-mer classifier. Kraken2's lookup, \code{CompactHashTable::Get()}, accounts for \textbf{43.4\% of cycles} but keeps only \textbf{1.24} of the $\sim$12 memory requests the core can hold in flight. The database's memory behaviour therefore matters more than arithmetic. We benchmark Kraken2 on a Dell i7-11700 (16\,MB L3) and report six experiments. At a fixed 48\,MB footprint, a database built from \textbf{175 genomes beats a 6-genome one by $+$9.2 percentage points (84.3\%$\to$93.5\%), runs 27\% faster, and incurs one-third the LLC misses}: breadth, not completeness, is the right use of a memory budget. Memory mapping cuts wall time $\sim$3$\times$ with no accuracy cost. Cell-width reduction halves the file, but the saving returns as unaligned-access instructions. Double hashing does $5.5\times$ fewer probes yet $5.7\times$ more cache misses, a controlled negative result showing that \emph{cache-line count}, not probe count, is the true cost. A thread-local lookaside cache is dominated even with an oracle. A cache simulation shows that no last-level-cache change moves runtime by more than 1\%, while hardware prefetchers save 12.7--25.4\% on an 8\,GB database. A two-pass \textbf{software prefetch} (\code{-B}) gives a \textbf{13--20\% speedup with byte-identical output}. We close with four ranked directions for MTP~II, led by a split-tag hash table.}
+
+\vspace{0.1cm}
+\noindent\rule{\textwidth}{0.4pt}
+
+% ================= SECTION 1 : INTRODUCTION =================
+\section{Introduction}
+
+Oxford Nanopore metagenomics for ESKAPE pathogen identification runs a two-stage pipeline. a neural basecaller (Dorado~\cite{dorado}) converts the raw ionic-current squiggle from a nanopore flow cell into DNA reads on the GPU, and a classifier (Kraken2~\cite{kraken2}) assigns every read to a taxon by reducing it to a set of \textit{minimizers}~\cite{minimizers} and matching each against a reference \textit{compact hash table} (CHT). the target organisms are the six \textbf{ESKAPE pathogens}~\cite{eskape} (\textit{E.\,faecium, S.\,aureus, K.\,pneumoniae, A.\,baumannii, P.\,aeruginosa, Enterobacter spp.}), the leading drivers of drug-resistant hospital-acquired infection. the panel is known in advance, and fast, low-memory turnaround matters for point-of-care and edge deployment.
+
+the reason to optimise the classification stage, not basecalling, is a memory-hierarchy mismatch. the companion \textit{kraken2opti} profiling track established the split directly: Dorado keeps its GPU compute-saturated (97.6--99.5\% SM utilisation), while Kraken2's lookup is a random probe into a hash table orders of magnitude larger than any CPU cache, so almost every probe misses cache and pays full DRAM latency. this report takes that bottleneck as given and asks a sharper question on commodity hardware: \emph{within a fixed memory budget, what makes the classifier faster without changing the answers?}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.34cm and 0cm,
+  box/.style={draw=inkblack, thick, rectangle, rounded corners=1pt, minimum width=8.2cm, minimum height=0.58cm, align=center, font=\small},
+  lab/.style={font=\scriptsize\itshape, align=center},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[lab] (n0) {blood sample $\rightarrow$ flow cell $\rightarrow$ raw signal (squiggle) $\rightarrow$ pod5};
+\node[box, below=of n0] (n1) {\textbf{Dorado}: GPU neural basecaller \textit{(compute-bound, saturated)}};
+\node[lab, below=of n1] (n2) {DNA reads (FASTQ)};
+\node[box, below=of n2, fill=lightgray] (n3) {\textbf{Kraken2}: CPU $k$-mer hash lookup \textit{(memory-latency-bound)} $\;\leftarrow$ \textbf{our work}};
+\node[lab, below=of n3] (n4) {species / taxon report};
+\draw[arr] (n0) -- (n1); \draw[arr] (n1) -- (n2); \draw[arr] (n2) -- (n3); \draw[arr] (n3) -- (n4);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Problems this work addresses}
+four observations about the classifier set the agenda for the experiments (Table~\ref{tab:plan} in \S\ref{sec:experiments} maps each one to the experiment that tests it).
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item \textbf{A small database can misdiagnose.} a panel that is too narrow forces every read onto its nearest reference, so a wrong call looks like a confident one.
+  \item \textbf{A larger database raises accuracy, but also the cache-miss rate and the runtime.} the table outgrows the cache, and every probe becomes a trip to DRAM.
+  \item \textbf{The same $k$-mer repeats often, but every repeat pays a full memory lookup.} 90.7\% of lookups repeat a minimizer already seen in the same file.
+  \item \textbf{The CPU can issue many memory fetches at once, but Kraken2 sends one at a time.} the lookup loop blocks on every probe, so the memory system sits almost empty.
+\end{enumerate}
+
+\subsection{Objective}
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item confirm, with hardware counters on commodity hardware, that Kraken2 classification is \textbf{memory-latency-bound} (idle on $\sim$11 of $\sim$12 memory counters) and that the database's \emph{memory behaviour} is the lever.
+  \item show that, at a \textbf{fixed memory footprint}, reference \emph{breadth} dominates both accuracy and speed, so database design is the first-order optimisation.
+  \item evaluate six concrete interventions (memory mapping, cell width, thread-local caching, double hashing, cache and prefetcher tweaks, software prefetch), reporting negative results as rigorously as positive ones.
+  \item deliver one intervention that is \textbf{faster with byte-identical output}, and rank the directions worth pursuing in MTP~II.
+\end{itemize}
+
+% ================= SECTION 2 : BENCHMARKING =================
+\section{Benchmarking: the bottleneck and the lever}
+
+all numbers in this report were measured on the project's \textbf{Dell} workstation unless marked as simulated: Intel i7-11700, 8\,c\,/\,16\,t, L1d 48\,KB/core, L2 512\,KB/core, \textbf{L3 16\,MB shared}, 31\,GB RAM, \code{powersave} governor, kraken2 2.17.1. the primary workload is \code{pod5\_2.fastq}: 151{,}591 reads, 499.98\,Mbp, \textbf{160{,}625{,}038 lookups}, 42.8\,M distinct minimizers. unless stated otherwise, runs use \code{-p 16 -g 2}. benchmarking on this box is noisy: the \code{powersave} governor and thermal drift move a run by 10--20\%. every headline figure therefore uses either interleaved A/B repetitions with the database order rotated, or a three-run cooldown protocol with package temperature held in a fixed band.
+
+\subsection{Where the time goes}
+one function dominates, and it is not compute (Table~\ref{tab:bottleneck}). \code{Get()} spends a quarter of all cycles \emph{stalled} on DRAM and performs close to the unavoidable floor of one DRAM access per lookup. it also keeps the memory system almost empty: a memory-level parallelism of \textbf{1.24} against a core that can sustain about \textbf{12} outstanding requests. the machine is not short of compute or of bandwidth. it waits, one request at a time.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Lookup-path hardware counters, \code{pod5\_2}, 16 threads, 48.8\,MB database.}
+\label{tab:bottleneck}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Reading} \\
+\midrule
+\code{CompactHashTable::Get} share of cycles & 43.4\% & the hot path is a single lookup \\
+DRAM stall (\code{cycle\_activity.stalls\_l3\_miss}) & 23.9\% of cycles & a hard ceiling on any cache scheme \\
+DRAM accesses per lookup & 0.936 & already at the $\approx$1 floor for an out-of-cache table \\
+L3 hit rate (hardware, unassisted) & 41.3\% & the table (48.8\,MB) does not fit the 16\,MB L3 \\
+\textbf{memory-level parallelism} & \textbf{1.243 of $\sim$12} & \textbf{the opportunity: 11 idle memory counters} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{honestbox}{Two consequences for everything that follows}
+\textbf{(1) Classical hash tables cannot help.} At 0.936 DRAM accesses per lookup, cuckoo, Robin-Hood, hopscotch and Swiss tables all cut \emph{probes}, and there are none left to cut: linear probing already walks 16 cells per 64-byte line. \textbf{(2) 24\% is the budget.} A scheme with hit rate $h$ can remove at most $h\times23.9\%$ of runtime. Later sections use this as a falsifiability test, and most interventions fail it.
+\end{honestbox}
+
+\subsection{The lever: breadth beats completeness at fixed memory}\label{sec:breadth}
+the first-order result of this project is about the \emph{database}, not the code. a common intuition says a smaller database must be a worse one. we tested it by holding the footprint at $\approx$48\,MB and comparing the original 6-genome ESKAPE panel against a panel \emph{subsampled} (\code{-M}) from 175 genomes to the same size. runs were interleaved with the database order rotated each repetition and the load phase subtracted (Table~\ref{tab:breadth}, Fig.~\ref{fig:breadth}). the broad panel wins on \emph{every} axis at once: $+$9.2\,pp classified, 0.73$\times$ runtime, and one-third the LLC misses. a larger 208\,MB panel and the 15\,GB standard database buy only a few more points of accuracy, at a heavy cost in latency and load time. \textbf{for a known panel, spend the memory budget on more genomes sampled more sparsely, not on a bigger file.}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Four databases at a fixed workload, interleaved, minimum-of-5 (box heat-soaked; \code{result/db4\_perf/}). Classify-only time excludes the DB load phase.}
+\label{tab:breadth}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Database} & \textbf{Size} & \textbf{Classified\%} & \textbf{Classify (s)} & \textbf{vs old} & \textbf{LLC-load-misses} & \textbf{IPC} \\
+\midrule
+old panel, 6 genomes & 49\,MB & 84.26 & 2.300 & 1.00$\times$ & 152{,}794{,}504 & 1.08 \\
+\textbf{broad panel, 175 genomes} (\code{-M}) & \textbf{48\,MB} & \textbf{93.46} & \textbf{1.676} & \textbf{0.73$\times$} & \textbf{54{,}286{,}176} & \textbf{1.59} \\
+broad panel, full & 208\,MB & 95.25 & 2.614 & 1.14$\times$ & 191{,}156{,}418 & 1.05 \\
+standard RefSeq & 15\,GB & 97.77 & 1.895 & 0.82$\times$ & 83{,}242{,}288 & 1.47 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\begin{axis}[
+  name=accax, width=0.72\linewidth, height=5.2cm, scale only axis,
+  ybar, bar width=18pt, enlarge x limits=0.18,
+  symbolic x coords={old 49 MB,broad 48 MB,broad 208 MB,std 15 GB}, xtick=data,
+  xlabel={database (fixed workload)}, ylabel={classified (\%)},
+  ymin=0, ymax=112, ytick={0,20,40,60,80,100},
+  tick align=outside, tick style={draw=black!70},
+  axis line style={draw=black!70,line width=.5pt},
+  label style={font=\footnotesize}, tick label style={font=\scriptsize},
+  point meta=explicit symbolic, nodes near coords,
+  every node near coord/.append style={font=\scriptsize, anchor=south, yshift=1pt},
+  legend style={at={(0.02,0.97)}, anchor=north west, font=\scriptsize, legend cell align=left, draw=black!45},
+  grid=none]
+\addplot[pattern=north east lines, pattern color=black!60, draw=black]
+  coordinates {(old 49 MB,84.26)[84.3\%] (broad 48 MB,93.46)[93.5\%] (broad 208 MB,95.25)[95.3\%] (std 15 GB,97.77)[97.8\%]};
+\addlegendentry{classified (\%)}
+\addlegendimage{black, dashed, thick, mark=*, mark options={fill=black}}
+\addlegendentry{LLC-load-misses (M)}
+\end{axis}
+\begin{axis}[
+  at=(accax.south west), anchor=south west,
+  width=0.72\linewidth, height=5.2cm, scale only axis, enlarge x limits=0.18,
+  symbolic x coords={old 49 MB,broad 48 MB,broad 208 MB,std 15 GB}, xtick=data, xticklabels={},
+  axis x line=none, axis y line*=right,
+  ymin=0, ymax=220, ytick={0,50,100,150,200},
+  tick align=outside, tick style={draw=black!70},
+  y axis line style={draw=black!70,line width=.5pt},
+  ylabel={LLC-load-misses (millions)},
+  label style={font=\footnotesize}, tick label style={font=\scriptsize}]
+\addplot[black, dashed, thick, mark=*, mark options={fill=black,scale=0.9},
+  point meta=explicit symbolic, nodes near coords,
+  every node near coord/.append style={font=\scriptsize, anchor=north, yshift=-2pt,
+    fill=white, fill opacity=0.85, text opacity=1, inner sep=0.5pt}]
+  coordinates {(old 49 MB,152.8)[153] (broad 48 MB,54.3)[54] (broad 208 MB,191.2)[191] (std 15 GB,83.2)[83]};
+\end{axis}
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Breadth beats completeness. At $\approx$48\,MB, the 175-genome panel (hatched) is the most accurate of the small databases and has by far the fewest LLC misses (dashed), so it is also the fastest. Bigger files (208\,MB, 15\,GB) add accuracy only by paying latency and load time back.}
+\label{fig:breadth}
+\end{figure}
+
+One measured side effect bounds the accuracy claim. the 7-species panel \emph{forces} every read to its nearest reference, producing 948 spurious \textit{A.\,baumannii} calls against 173{,}398 genuinely recovered reads, a \textbf{183:1} ratio. this is an assignment artefact, not a hash collision (see \S\ref{sec:future}, decoys).
+
+% ================= SECTION 3 : EXPERIMENTS =================
+\section{Experiments}\label{sec:experiments}
+
+Six interventions were implemented and measured against the stock classifier. they split into \emph{minor work} (Experiments 0 to 3: existing mechanisms, tuned) and \emph{major work} (Experiments 4 and 5: the memory wall attacked directly). Table~\ref{tab:plan} lists each one with the problem from \S1.1 it tests. every experiment below states its mechanism, its measured effect and its verdict.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Experiment plan. ``Problem'' refers to the numbered list in \S1.1.}
+\label{tab:plan}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lllp{6.4cm}c@{}}
+\toprule
+\textbf{Exp.} & \textbf{Group} & \textbf{Name} & \textbf{Idea} & \textbf{Problem} \\
+\midrule
+0 & minor & Memory mapping & map the database file instead of reading it into RAM, to cut load time and footprint & 2 \\
+1 & minor & Cell width & narrow each hash cell to shrink the table & 2 \\
+2 & minor & Thread-local cache & a small per-thread cache in front of the table, to skip repeated lookups & 3 \\
+3 & minor & Double hashing & change the probe sequence to cut collisions & 2 \\
+4 & major & Cache and prefetcher tweaks & vary cache size, associativity, policy and prefetchers in a simulator & 2, 4 \\
+5 & major & Software prefetch & batch lookups so many fetches are in flight at once & 4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Experiment 0: Memory mapping}
+\code{mmap}-ing the three \code{.k2d} files instead of reading them into a private heap lets the kernel page the database in on demand and share it across processes. the classify phase is untouched, and the \emph{load} phase collapses. wall time falls from $\approx$6.2\,s to $\approx$2.0\,s, a $\sim$3$\times$ reduction, and page faults fall from 4.27\,M to 0.62\,M (Table~\ref{tab:mmap}). classification itself is unchanged (98.47\% on this validation set, both ways), so this is a pure startup and RAM-footprint win. it matters most for short jobs and for serving many files from one resident copy.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Memory mapping, \code{pod5\_2}, best of 4 interleaved reps (\code{result/std16\_mmap/}).}
+\label{tab:mmap}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Mode} & \textbf{Wall (s)} & \textbf{Classify (s)} & \textbf{Page faults} & \textbf{Classified\%} \\
+\midrule
+no mmap (stock read) & 6.02--6.24 & 1.84--2.10 & 4{,}267{,}969 & 98.47 \\
+\textbf{mmap} & \textbf{2.01--2.22} & 1.84--1.99 & \textbf{620{,}368} & 98.47 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Experiment 1: Cell-width reduction}\label{sec:cellwidth}
+each CHT cell is 32 bits (26-bit key fragment $+$ 6-bit value). a 7-species panel needs only 6 value bits, so the key fragment can be narrowed. widths of 24, 20 and 16 bits were added to the already-templated \code{CompactHashTable}. at 16 bits the file halves from 48.8\,MB to 24.4\,MB and the LLC miss rate drops from 59\% to 41\%, for a $\sim$14\% single-thread speedup (Table~\ref{tab:cellwidth}). \textbf{24-bit tracks 32-bit to within 0.01\,pp} and is a lossless drop-in. 16-bit over-classifies through fragment collisions until a \code{-T 0.05} threshold is applied. the companion track derives the cliff analytically: with an $\sim$$10^3$-minimizer read, a foreign read is mislabelled once the per-read false-positive rate $Np\,2^{-b}\!\gtrsim\!1$, i.e.\ below $b^\star=\log_2(Np)\approx13$ check bits. that places 24-bit (18 bits) safely above the cliff and 16-bit (10 bits) below it.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Cell-width trade-off, byte-verified. Same 8.5\,M minimizers at $\sim$70\% load in every case.}
+\label{tab:cellwidth}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\textbf{Cell width} & \textbf{Size} & \textbf{LLC miss} & \textbf{Deviation from 32-bit} & \textbf{Runtime requirement} \\
+\midrule
+32-bit (stock) & 48.8\,MB & 59\% & baseline & none \\
+24-bit & 36.6\,MB ($-$25\%) & $\sim$55\% & $+$0.01\,pp (lossless) & none (drop-in) \\
+16-bit & 24.4\,MB ($-$50\%) & 41\% & $+$16--21\% at $T{=}0$ & \code{-T $\geq$ 0.05} mandatory \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{honestbox}{The hidden cost of a narrow cell}
+A 3-byte (24-bit) cell is unaligned, so every access goes through packed byte-by-byte accessors. On the large workload the memory saving ($-$10.5\% LLC-load-misses) returns as $+$3.6\% instructions, and the 24-bit and 32-bit databases finish within 5\,ms of each other. The better way to shrink the table is to \emph{sample fewer minimizers} (\code{-M}, keeping the aligned 4-byte cell), as in \S\ref{sec:breadth}.
+\end{honestbox}
+
+\subsection{Experiment 2: Thread-local lookaside cache}
+a run re-queries the same minimizers many times (90.7\% of lookups repeat a minimizer already seen within a file), so a small per-thread cache in front of the hash table looks compelling. three forms were built: direct-mapped single-tier, set-associative (1--16 ways), and a stacked L1$+$L2$+$L3 hierarchy. each was populated by an \emph{oracle} that counts frequency over the very file then timed, which is the unbeatable ceiling. \textbf{every form was dominated.} the best configuration (L3-sized, direct-mapped, 22.35\% hit) saved \textbf{only 2.1\%}, and higher hit rates ran \emph{slower}. the cache probe adds instructions and raises MLP, but the DRAM traffic it removes is capped at $h\times23.9\%$, and reuse is too long-range for a cache-sized working set to capture. the hash table is already at its memory floor, and a lookaside layer cannot beat it on this hardware. \textbf{Verdict: rejected.}
+
+\subsection{Experiment 3: Double hashing (a diagnostic negative result)}\label{sec:double}
+textbook theory says linear probing clusters and double hashing fixes it. it does reduce \emph{probes}, by $5.5\times$, yet the run is \textbf{4.8\% slower} on the 48\,MB table. the penalty \emph{grows} with the table: on the 208\,MB table the same change costs $+$26.6\% at load factor 0.693 and $+$49.9\% at 0.900. the counters explain it exactly (Table~\ref{tab:double}, Fig.~\ref{fig:double}). a cell is 4\,bytes and a cache line is 64, so one fetched line holds 16 consecutive cells. linear probing's extra probes land in a line already fetched. each of double hashing's lands in an \emph{independent random slot}, which is a new line and a new miss. at $\alpha{=}0.900$ the two schemes reorder completely: double hashing examines fewer cells but suffers \textbf{$5.7\times$ more cache misses} (73.4\,M $\to$ 418.4\,M), and IPC falls from 1.61 to 1.46. classification is identical (92.09\%). this is the clearest evidence in the report for the central claim: \textbf{probe count was never the cost, cache-line count is.}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Linear vs double hashing at load factor $\alpha{=}0.900$, 48\,MB table (\code{result/eskape\_big\_probing/}, \code{OBSERVATION\_REPORT}).}
+\label{tab:double}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Scheme} & \textbf{Cache-refs} & \textbf{Cache-misses} & \textbf{LLC-load-misses} & \textbf{IPC} & \textbf{Classified\%} \\
+\midrule
+linear probing (kept) & 546{,}135{,}801 & 319{,}790{,}426 & \textbf{73{,}392{,}325} & 1.61 & 92.09 \\
+double hashing & 905{,}016{,}334 & 569{,}984{,}968 & \textbf{418{,}435{,}785} & 1.46 & 92.09 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[grayaxis, width=0.80\linewidth, height=4.0cm,
+  ybar, bar width=20pt, enlarge x limits=0.5,
+  symbolic x coords={LLC-load-misses (M)}, xtick=data,
+  ymin=0, ymax=470, ylabel={millions}, grid=none,
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize, anchor=south},
+  legend style={at={(0.5,-0.28)}, anchor=north, legend columns=2, draw=black!40}]
+\addplot[fill=g2,draw=black!50] coordinates {(LLC-load-misses (M),73.4)[73.4]};
+\addplot[fill=g5,draw=black!50] coordinates {(LLC-load-misses (M),418.4)[418.4]};
+\legend{linear probing, double hashing}
+\end{axis}
+\end{tikzpicture}
+\caption{The inversion at $\alpha{=}0.90$. Double hashing does $5.5\times$ fewer probes but suffers $5.7\times$ more LLC-load-misses (418.4\,M vs 73.4\,M). \textbf{Probe count was never the cost; cache-line count is.}}
+\label{fig:double}
+\end{figure}
+
+\subsection{Experiment 4: Cache and prefetcher tweaks}\label{sec:cachetweaks}
+the benchmark shows a 98\% LLC miss rate on large databases, so the obvious fix looks like a better cache. we tested it in a cache simulator (Sniper, 2.1\,GHz), where cache size, associativity, replacement policy and prefetchers can be varied independently. real hardware cannot do this. each tweak is scored by the time it saves against the baseline configuration (LRU replacement), and changes under 1\% count as noise (Table~\ref{tab:cachetweaks}).
+
+\textbf{nothing done to the last-level cache mattered.} varying LLC associativity from 1 to 16 ways, six replacement policies, and the size from half to four times all land within 0.2\% of baseline. the L2 changes cost 0.3--2.4\%, and always in the slow direction. this matches the lookup pattern: Kraken2 probes random slots of a huge table, so no entry is reused soon enough for a smarter cache to keep it, and Experiment~2 reached the same conclusion from the software side. \textbf{the only change that helped was hardware prefetching:} L1 and L2 prefetchers together saved 4.0\%.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Simulated cache and prefetcher tweaks. Time saved against the baseline; negative means slower.}
+\label{tab:cachetweaks}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Level} & \textbf{Tweak (range tested)} & \textbf{Time saved} \\
+\midrule
+LLC & associativity (1 to 16 way) & $-$0.1\% \\
+LLC & replacement policy (6 policies) & $-$0.1\% \\
+LLC & size (half to 4$\times$) & $-$0.2\% \\
+L2 & associativity (4 to 32 way) & $-$0.3\% \\
+L2 & replacement policy (3 policies) & $-$1.1\% \\
+L2 & size (1\,MB and 4\,MB) & $-$2.4\% \\
+\midrule
+L1 prefetcher & depth 1 to 16 & $+$3.9\% \\
+L2 prefetcher & on vs off & $+$2.9\% \\
+\textbf{L1 $+$ L2 prefetchers} & on vs off & \textbf{$+$4.0\%} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+the prefetcher gain also depends on the load. on the 8\,GB database, with both prefetchers on, the saving ranges from 12.7\% to 25.4\% and tends to grow with the number of reads and cores (Table~\ref{tab:prefcores}). saved time is $(\text{base}-\text{with prefetch})/\text{base}\times100$, where simulated time is the slowest core's cycles divided by the clock.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Simulated time saved by L1$+$L2 prefetchers, 8\,GB database. Times are simulated milliseconds, no prefetcher $\to$ with prefetchers.}
+\label{tab:prefcores}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Cores} & \textbf{10 reads} & \textbf{50 reads} & \textbf{100 reads} \\
+\midrule
+4 & 2.2 $\to$ 1.9 (12.7\%) & 9.7 $\to$ 8.1 (15.8\%) & 19.6 $\to$ 15.3 (22.0\%) \\
+8 & 1.9 $\to$ 1.5 (18.6\%) & 8.9 $\to$ 7.3 (18.2\%) & 18.2 $\to$ 13.7 (24.6\%) \\
+16 & 1.9 $\to$ 1.5 (18.2\%) & 8.4 $\to$ 6.9 (18.0\%) & 17.5 $\to$ 13.1 (25.4\%) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+two caveats apply. the 4.0\% in Table~\ref{tab:cachetweaks} comes from the sweep's default simulated configuration, while Table~\ref{tab:prefcores} fixes the 8\,GB database and varies reads and cores, so the two percentages are not directly comparable. these are also simulated results, so they bound what hardware could do and do not measure it. on the Dell box, a separate hardware sweep found \code{-march=native} (AVX-512, tuned codegen) and prefetcher-distance settings changed cycles and instructions by under 1\% and runtime not at all (48\,MB database: 28.08\,s base vs 28.35\,s native), as expected for a latency-bound workload. we also did not isolate which part of the pipeline the simulated prefetcher gain comes from. \textbf{Verdict: cache design is neutral, prefetching is the lever}, which leads to Experiment~5.
+
+\subsection{Experiment 5: Software prefetch (\code{-B}), the implemented win}
+the one intervention that pays. the stock inner loop hashes a minimizer, calls \code{Get()}, and \emph{blocks} $\sim$200 cycles before scanning the next. this is why MLP sits at 1.24. we cut the loop body at \code{hash->Get()}. \textbf{pass 1} scans and hashes a batch of $B$ minimizers and issues a non-blocking \code{\_\_builtin\_prefetch} for each, so $B$ fetches travel at once. \textbf{pass 2} is the stock body unchanged, reading data that has already arrived.
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=2mm, >=Latex,
+  blk/.style={draw=inkblack, rounded corners=1pt, align=left, inner sep=4pt, text width=5.9cm},
+  cut/.style={draw=inkblack, fill=lightgray, align=center, inner sep=3pt, text width=5.9cm}]
+\node[blk] (p1) {\textbf{PASS 1} \;($\times B$, nothing waits)\\ scan minimizer $\to$ save \;$\vert$\; check ambiguous $\to$ save\\ hash $\to$ save \;$\vert$\; \texttt{Prefetch(hc)}, fire \& go};
+\node[cut, below=of p1] (thecut) {THE CUT \;=\; \texttt{hash->Get()}};
+\node[blk, below=of thecut] (p2) {\textbf{PASS 2} \;(identical to stock)\\ \texttt{GetWithHash()}, data already arrived\\ count the hit \;$\vert$\; record it};
+\draw[->] (p1)--(thecut); \draw[->] (thecut)--(p2);
+\node[right=3mm of thecut, text width=4.2cm, font=\scriptsize\itshape]
+  {Same accesses, same order, same answers. They simply stop queueing behind each other.};
+\end{tikzpicture}
+\end{center}
+
+the transformation is safe by construction: a wasted prefetch can never produce a wrong answer, and \code{is\_ambiguous()} is \emph{captured} in pass 1 rather than re-asked in pass 2. output is \textbf{byte-identical} to stock in 29 of 29 checks (16 files, cell widths 16/24/32, batch sizes 1--32, at \code{-p 1} and \code{-p 16}). on \code{pod5\_2}, runtime falls \textbf{20.3\%} (2.349\,s $\to$ 1.871\,s at $B{=}30$), LLC-load-misses fall from 152.5\,M to 25.2\,M, and IPC rises from 1.04 to 1.45 (Fig.~\ref{fig:prefetch}, Table~\ref{tab:prefetch}). the knee is near $B{=}20$. a 24-bit database gives $-$18.8\% and a 12$\times$-larger workload gives $-$13\% ($\approx$32.3\,s $\to$ 28\,s), so the gain tracks \emph{whether} the working set exceeds L3, not by how much.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[grayaxis, width=0.80\linewidth, height=4.4cm,
+  xlabel={batch size $B$ (prefetch queue depth)}, ylabel={classify time (s)},
+  xmin=-1, xmax=33, ymin=1.80, ymax=2.55, xtick={0,1,4,8,12,16,20,24,30},
+  xticklabels={stock,1,4,8,12,16,20,24,30}, x tick label style={font=\tiny}, clip=false]
+\addplot[dotted, black!55, line width=0.9pt, forget plot] coordinates {(-1,2.349)(33,2.349)};
+\node[black!55, font=\scriptsize, anchor=south west] at (axis cs:21,2.355) {stock 2.349\,s};
+\addplot[black, mark=*, line width=1.2pt, mark size=1.9pt]
+  coordinates {(0,2.349)(1,2.475)(2,2.310)(3,2.217)(4,2.131)(5,2.098)(6,2.042)(8,1.992)(10,1.967)(12,1.932)(16,1.913)(20,1.885)(24,1.881)(30,1.871)};
+\node[font=\scriptsize, anchor=south] at (axis cs:1,2.475) {$B{=}1$: $+$5.4\%};
+\node[font=\scriptsize, anchor=north west] at (axis cs:30,1.871) {$-$20.3\%};
+\end{axis}
+\end{tikzpicture}
+\caption{The \code{-B} sweep, 32-bit database, cooldown protocol (\code{result/prefetch/}). $B{=}1$ is \emph{slower} than stock: it prefetches and then immediately waits, which shows the gain comes from queue depth, not the instruction. The curve descends to a knee near $B{=}20$. Output is byte-identical at every point.}
+\label{fig:prefetch}
+\end{figure}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Software prefetch, headline rows (\code{pod5\_2}, 32-bit database, mean of 3).}
+\label{tab:prefetch}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Setting} & \textbf{Classified\%} & \textbf{Time (s)} & \textbf{vs stock} & \textbf{LLC-load-misses} & \textbf{IPC} \\
+\midrule
+stock & 84.26 & 2.349 & baseline & 152{,}454{,}910 & 1.04 \\
+\code{-B 1} & 84.26 & 2.475 & $+$5.4\% & 31{,}488{,}040 & 1.15 \\
+\code{-B 8} & 84.26 & 1.992 & $-$15.2\% & 24{,}703{,}873 & 1.36 \\
+\textbf{\code{-B 30}} & 84.26 & \textbf{1.871} & \textbf{$-$20.3\%} & \textbf{25{,}230{,}346} & \textbf{1.45} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% ================= SECTION 4 : SUMMARY =================
+\section{Results summary}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{The six experiments at a glance. ``Output'' states whether classification changed.}
+\label{tab:summary}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Experiment} & \textbf{Effect} & \textbf{Output} & \textbf{Verdict} \\
+\midrule
+0 \; Memory mapping & wall $\sim$6.2\,s $\to$ $\sim$2.0\,s; page faults $-$85\% & identical & \textbf{adopt} (startup/RAM) \\
+1 \; Cell width (24-bit) & file $-$25\%; LLC miss $-$4\,pp & $+$0.01\,pp & adopt (lossless) \\
+1 \; Cell width (16-bit) & file $-$50\% & needs \code{-T 0.05} & conditional \\
+2 \; Thread-local cache & best $-$2.1\% (oracle, non-deployable) & identical & \textbf{reject} \\
+3 \; Double hashing & $+$4.8\% (48\,MB) to $+$49.9\% (208\,MB) slower & identical & \textbf{reject} (diagnostic) \\
+4 \; Cache and prefetcher tweaks (simulated) & LLC/L2 design $<$2.4\%; prefetchers $+$4.0\% to $+$25.4\% & n/a (simulation) & cache neutral, prefetch is the lever \\
+\textbf{5 \; Software prefetch} & \textbf{$-$13\% to $-$20\%} & \textbf{byte-identical} & \textbf{adopt} \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Database (the lever): 175-genome panel at 48\,MB}} & \textbf{$+$9.2\,pp} & \textbf{adopt} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+the pattern is consistent. interventions that change \emph{what} work is done (narrower cells, extra cache layers, a different probe sequence) either pay the saving back in instructions or lose to cache-line count, because the table is already at its memory floor. the two that win change \emph{when} memory is touched (prefetch) or \emph{how much is worth touching} (a broad, sparsely sampled panel). these are the two levers carried into MTP~II.
+
+% ================= SECTION 5 : FUTURE WORK =================
+\section{Future Work}\label{sec:future}
+
+Four directions, ranked by expected payoff per unit of risk. the first is the headline bet.
+
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Split-tag hash table (data structure $+$ SIMD bitmask).} Split each 32-bit cell into an 8-bit \emph{tag} array (12\,MB) and a 24-bit \emph{payload} array (36\,MB): the same 48\,MB and the same information. Probe runs scan tags 64 per line and match them with a SIMD bitmask (\code{\_mm512\_cmpeq\_epi8\_mask}). The payload is touched only on a tag hit, so the probe order and the output are unchanged. A Knuth$+$hit-weighted model predicts DRAM payload lines per lookup falling from 2.14 to \textbf{0.77} at $\alpha{=}0.90$, and the scheme unlocks $\alpha{=}0.95$ (more minimizers in the same bytes). The one risk is whether the 12\,MB tag array stays resident in the 16\,MB L3 under 16 threads. The first experiment derives tags and payload from the existing \code{hash.k2d} \emph{at load time}, with no rebuild, gated on an md5-identical output.
+  \item \textbf{Exact early termination per read (prefetch $+$ early exit).} Stop scanning a read once no remaining $k$-mer can change the winning taxon or the \code{-T} decision, and prefetch table entries only for reads still undecided. It is the only idea that cuts \emph{both} the scanner and the lookups, it is clinically meaningful for time-to-answer, and it is exact. First experiment: replay the ordered hitlist offline to bound the skippable fraction, before any code change.
+  \item \textbf{Huge pages.} Back the hash table with \code{madvise(MADV\_HUGEPAGE)}. At the 15\,GB scale every lookup misses the TLB (one page walk per lookup, 3.9\,M 4\,KB pages against a 2{,}048-entry STLB), and 2\,MB pages would cut that to $\sim$7{,}630 pages. Untested on this box.
+  \item \textbf{Ground truth and decoys.} Add a human GRCh38 decoy (already on disk) and a \textit{Pseudomonas} phage to absorb the 948 forced-assignment \textit{A.\,baumannii} false positives, and obtain a labelled mock community so accuracy can be reported as correctness, not merely classification rate. Also correct the \textit{Enterobacter} reference: the sample's dominant member is \textit{E.\,hormaechei}, which is absent from the current panel.
+\end{itemize}
+
+{\footnotesize\textit{Reproducibility.} All figures derive from durable result sets on the Dell testbed: \code{result/db4\_perf/} (breadth), \code{result/std16\_mmap/} (memory mapping), \code{result/cellsize\_sweep/} (cell width), \code{LOOKASIDE\_REPORT.md} (thread-local cache), \code{result/eskape\_big\_probing/} and \code{OBSERVATION\_REPORT\_2026-11-11.md} (double hashing), \code{result/march\_native/} (hardware tweaks), and \code{result/prefetch/}, \code{result/merged\_32bit/} with \code{PREFETCH.md} (software prefetch). The cache and prefetcher tweaks of Experiment~4 are simulated (Sniper). kraken2 2.17.1; the prefetch and cell-width changes are carried as additive patches under \code{scripts/}.}
+
+% ================= REFERENCES =================
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{kraken2} D.\,E.\ Wood, J.\ Lu, and B.\ Langmead, ``Improved metagenomic analysis with Kraken 2,'' \textit{Genome Biology}, vol.\ 20, no.\ 1, p.\ 257, 2019.
+\bibitem{kraken1} D.\,E.\ Wood and S.\,L.\ Salzberg, ``Kraken: ultrafast metagenomic sequence classification using exact alignments,'' \textit{Genome Biology}, vol.\ 15, no.\ 3, R46, 2014.
+\bibitem{minimizers} M.\ Roberts \textit{et al.}, ``Reducing storage requirements for biological sequence comparison,'' \textit{Bioinformatics}, vol.\ 20, no.\ 18, pp.\ 3363--3369, 2004.
+\bibitem{knuth} D.\,E.\ Knuth, \textit{The Art of Computer Programming, Vol.\ 3: Sorting and Searching}, 2nd ed. Addison-Wesley, 1998.
+\bibitem{roofline} S.\ Williams, A.\ Waterman, and D.\ Patterson, ``Roofline: an insightful visual performance model for multicore architectures,'' \textit{Commun.\ ACM}, vol.\ 52, no.\ 4, pp.\ 65--76, 2009.
+\bibitem{eskape} L.\,B.\ Rice, ``Federal funding for the study of antimicrobial resistance in nosocomial pathogens: no ESKAPE,'' \textit{J.\ Infect.\ Dis.}, vol.\ 197, no.\ 8, pp.\ 1079--1081, 2008.
+\bibitem{dorado} Oxford Nanopore Technologies, ``Dorado: a basecaller for Oxford Nanopore reads,'' 2024. [Online]. Available: https://github.com/nanoporetech/dorado
+\end{thebibliography}
+
+\end{document}
