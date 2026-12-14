@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-# Memory Latency: from Kraken2 to MoE
+# Memory Wall: from Kraken2 to MoE
 
 **making DNA-based infection ID faster by fixing the real bottleneck: waiting on memory**
 
@@ -137,7 +137,7 @@ the code base is **llama.cpp**, an open-source engine for running language model
 ## map of this repo
 
 ```
-memory-latency-mtp/
+memory-wall/
 â”œâ”€â”€ README.md              you are here
 â”œâ”€â”€ reading_list.md        MTP 2 study plan, stage by stage, with self-checks
 â”œâ”€â”€ meeting_minutes.md     MTP 2 meeting notes (13 Oct kickoff, more to come)
@@ -167,6 +167,7 @@ new MTP 2 plans, code, and reports go in the repo root next to these files.
 
 - paths written inside old MTP 1 documents (like `reports/SUMMER_REPORT.md`) are relative to `mtp1/`. prepend `mtp1/` when opening them from the repo root.
 - raw sequencing data, large binaries and benchmark dumps are git-ignored, see `.gitignore`.
+
 
 
 
