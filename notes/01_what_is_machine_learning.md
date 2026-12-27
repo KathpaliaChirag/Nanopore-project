@@ -1,204 +1,161 @@
 # 01. what machine learning is
 
-**after this note you can:** say what machine learning is, name its two basic jobs (predicting and classifying), explain why we keep some data hidden to grade a method, and explain why the method that fits your data best is often not the best one.
+**one line:** machine learning is letting the computer find the rules from examples, and the whole game is making sure those rules still work on examples it has never seen.
 
-**you need:** nothing. no maths beyond adding numbers.
-
-**video this note follows:** [A Gentle Introduction to Machine Learning, StatQuest](https://www.youtube.com/watch?v=Gv9_4yMHFhI) (12 min 40 s). each section ends with a link to the matching moment in the video. the diagrams and the numbers are my own illustration, not from the video.
-
-part of the [reading list](../reading_list.md), stage 1.
+part of the [reading list](../reading_list.md), stage 1. video: [StatQuest, a gentle introduction to machine learning](https://www.youtube.com/watch?v=Gv9_4yMHFhI) (12 min). you can read this without the video. the moments are listed at the bottom if you want to jump in.
 
 ---
 
-## 1. what is machine learning?
+## the problem first
 
-**machine learning is a way of getting a computer to find a pattern in examples, and then use that pattern to make a good guess about something new.**
+say you have to write a function `is_dog(image)`. you start writing rules. four legs? fur? tail? then you meet a dog sitting down with its tail hidden, a hairless dog, a toy plush dog. every rule has an exception, and you never finish.
 
-you do not write the rules yourself. you show the computer many examples, and it works out the rules from them.
+now flip it. you do not write the rules. you collect 10,000 images, each labelled "dog" or "not dog", and hand them to a program that **searches for rules that match the examples**. that is machine learning. the rules are not typed by a human, they are found from data.
 
-a human example: you have seen thousands of dogs. now you meet a dog you have never seen, and you still know it is a dog. you learned a pattern from examples and applied it to something new. machine learning does the same, with numbers.
+so ML exists because for some problems (images, speech, text) nobody can write the rules by hand, but we can collect lots of examples.
 
-▶ video: [0:00](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=0s)
+## the two jobs
 
-## 2. the two basic jobs: predict and classify
+nearly everything in ML is one of these:
 
-almost everything in machine learning is one of these two jobs.
-
-| job | the question it answers | example |
+| job | question | example |
 |---|---|---|
-| **prediction** | "what number?" | how fast will this person run 100 m? |
-| **classification** | "which group?" | will this person love the channel, yes or no? |
+| **prediction** | what number? | how fast will this person run 100 m? |
+| **classification** | which group? | will this person love the channel, yes or no? |
 
-the video's own summary is that machine learning is "all about making predictions and classifications". the rest of the video is about doing these two jobs well, and knowing whether you did.
-
-▶ video: [3:30](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=210s)
-
-## 3. a first method: the decision tree
-
-a **decision tree** is a method for classification. it is a chain of yes/no questions. you start at the top, answer each question about the person, follow the matching arrow, and the box you end up in is the answer.
-
-this one decides whether a person will love the StatQuest channel:
+the video shows one simple method for each. a **decision tree** (a chain of yes/no questions) for classification, and a **fitted line** for prediction:
 
 ![decision tree](../figures/fig_ml1_decision_tree.svg)
 
-**how to read it, with one person.** someone likes silly songs (yes, go left), is not interested in machine learning (no, go right), but is interested in statistics (yes, go left). the tree ends in "loves StatQuest". that is the tree's classification.
+walk one person down it. likes silly songs (yes), not into machine learning (no), into statistics (yes), so the tree says "loves StatQuest". the tree itself was built from a pile of people whose answers were known. so the tree is "rules found from examples", same as the dog story.
 
-where does the tree come from? from data. the video collected people who love the channel and people who do not, wrote down their answers, and built the questions from that. so the tree is itself something learned from examples, which is exactly the definition in section 1.
+for the line: plot yam eaten against 100 m speed for lots of people, draw the straight line that follows the trend. a new person tells you their yam intake, you read their predicted speed off the line. that is "fitting a line", and it is ML too, just the smallest version.
 
-▶ video: [0:00](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=0s)
+## the real problem: how do you know a method is any good?
 
-## 4. a second method: fitting a line
+you have two methods, say a straight line and a wiggly squiggle that passes through every data point. which is better?
 
-the second example is a prediction. measure two things for many people:
+the natural answer is "the one that fits my data closer". that answer is wrong, and it is the most important thing in this note.
 
-- how much yam they eat (x-axis)
-- how fast they run 100 m (y-axis)
+**analogy.** a teacher hands out 20 practice questions with answers. one student memorises all 20 answers and scores 100% on them. does that student understand the subject? you cannot tell. you only find out on the real exam with new questions.
 
-people who eat more yam run faster. draw one straight line through the cloud of points that follows this trend as closely as possible. this is called **fitting** a line to the data.
+so you split your data:
 
-now the line can predict. a new person says how much yam they eat, you find that spot on the line, and the height of the line there is your predicted speed.
-
-so the line is machine learning for the same reason the tree is: it found a pattern in examples and uses it for a guess about someone new. the method is simple. what matters is the idea.
-
-▶ video: [2:25](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=145s)
-
-## 5. training data and testing data
-
-here is a problem. suppose you have two methods and want to know which is better. how do you decide?
-
-the natural idea is to see which one fits your data more closely. **this turns out to be a trap**, and the next sections show why. the fix is to split your data into two parts with two different jobs.
-
-| | what it is | what it is used for |
+| | what it is | what it is for |
 |---|---|---|
-| **training data** | the examples you start with | fitting the method (building the tree, drawing the line) |
-| **testing data** | new examples, kept hidden while fitting | grading the method afterwards, and nothing else |
+| **training data** | examples you fit the method on | building the tree, drawing the line |
+| **testing data** | examples you hide while fitting | grading the finished method. nothing else. |
 
-**an analogy.** a teacher gives students 20 practice questions with answers. a student who memorises those 20 answers scores perfectly on them. that tells you nothing about whether they understand the subject. the real exam uses new questions. the practice questions are training data. the exam is testing data. the only score that matters is the exam score.
+**a systems version, since you will meet this exact thing in your own work.** you tune a prefetcher or a cache policy until it is perfect on one benchmark trace. then you run a different trace and it falls apart. you did not find a good policy, you found a policy that memorises that trace. training trace = training data, fresh trace = testing data.
 
-in the video, the two methods fitted to the yam data are:
+## worked example: line versus squiggle
 
-- a **straight line**. simple. it does not pass through every point.
-- a **squiggle**. flexible. it bends to follow the training points much more closely.
+grading recipe, for a method that predicts a number:
 
-on the training data the squiggle clearly wins. the question is what happens on the exam.
-
-▶ video: [3:46](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=226s)
-
-## 6. grading two methods, step by step
-
-the grading procedure is the same for any method that predicts a number:
-
-1. take one testing point. you know its real value.
-2. ask the method to predict a value for that point. the method has never seen it.
-3. measure the **gap**: how far the prediction is from the real value, ignoring whether it is too high or too low.
-4. repeat for every testing point and add the gaps up.
-5. do the same for the other method. **the smaller total is the better method.**
+1. take a testing point. you know the real value.
+2. ask the method for its prediction. it has never seen this point.
+3. gap = |prediction - real|. we ignore too high or too low, we just want how far off.
+4. add up the gaps over all testing points. smaller total wins.
 
 ![grading flow](../figures/fig_ml1_grading_flow.svg)
 
-**worked example.** four testing people. the real speeds and each method's predictions (illustration numbers):
+four testing people (my illustration numbers):
 
-| testing person | real speed | line predicts | line's gap | squiggle predicts | squiggle's gap |
+| person | real speed | line says | line gap | squiggle says | squiggle gap |
 |---|---|---|---|---|---|
 | 1 | 4.5 | 4.2 | 0.3 | 3.0 | 1.5 |
 | 2 | 5.0 | 5.2 | 0.2 | 6.5 | 1.5 |
 | 3 | 7.3 | 6.9 | 0.4 | 8.0 | 0.7 |
-| 4 | 7.6 | 7.9 | 0.3 | 6.3 | 1.2 |
+| 4 | 7.6 | 7.9 | 0.3 | 6.4 | 1.2 |
 | **total** | | | **1.2** | | **4.9** |
 
-the line wins, 1.2 against 4.9.
+the line wins by a lot, even though the squiggle was perfect on the training points. look at why:
 
 ![line vs squiggle](../figures/fig_ml1_line_vs_squiggle.svg)
 
-look at the right-hand picture. the squiggle touches every orange training point, but in between them it swings up and down. the blue testing points do not follow those swings, so the squiggle misses them by a lot. the line has no swings, so it stays close.
+the squiggle swings up and down between the orange training points to hit every one of them. the blue testing points do not follow those swings, so it misses them. the line is too stiff to swing, so it stays close. the squiggle learned the noise in the training data, not the trend.
 
-▶ video: [4:10](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=250s) and the verdict at [7:10](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=430s)
+the same thing in C. the code is tiny on purpose:
 
-## 7. the two lessons, and overfitting
+```c
+// 01_grade_two_methods.c  (full file: notes/code/01_grade_two_methods.c)
+#include <stdio.h>
+#include <math.h>
 
-the video draws two lessons from this:
+int main(void) {
+    // real speeds of 4 testing people, and each method's guess for them
+    double real_speed[4]          = {4.5, 5.0, 7.3, 7.6};
+    double line_prediction[4]     = {4.2, 5.2, 6.9, 7.9};
+    double squiggle_prediction[4] = {3.0, 6.5, 8.0, 6.4};
 
-1. **always use testing data to evaluate a method.**
-2. **do not be fooled by how well a method fits the training data.**
+    double line_total_gap = 0.0, squiggle_total_gap = 0.0;
+    for (int i = 0; i < 4; i++) {
+        // fabs = absolute value: only distance matters, not direction
+        line_total_gap     += fabs(line_prediction[i]     - real_speed[i]);
+        squiggle_total_gap += fabs(squiggle_prediction[i] - real_speed[i]);
+    }
+    printf("total gap: line %.1f, squiggle %.1f\n", line_total_gap, squiggle_total_gap);
+    return 0;
+}
+```
 
-the squiggle is an example of what is usually called **overfitting**: a method that has fitted the training data so closely that it has also fitted its random quirks, so it does badly on new data. (the video does not use this word. it calls the general problem the bias-variance tradeoff, and has a separate video on it. overfitting is the everyday name for the failure you just saw.)
+i compiled and ran it. output: `total gap: line 1.2, squiggle 4.9`.
 
-## 8. extra: the full picture of flexibility versus error
+## the two lessons
 
-the video compares just two methods. here is the same idea across the whole scale, from very rigid to very flexible. this section is my addition, not in the video.
+1. always grade on testing data.
+2. never be impressed by how well a method fits its own training data.
+
+the squiggle's failure has a name, **overfitting**: fitting the training data so tightly that you also fit its random quirks. (the video does not use that word, it talks about the bias-variance tradeoff. overfitting is the everyday name for what you just saw.)
+
+here is the whole picture, from stiff to flexible. this is my addition, not in the video:
 
 ![training and testing error](../figures/fig_ml1_complexity_curve.svg)
 
-- **orange curve, error on the training data.** it keeps falling as the method gets more flexible. a flexible enough method can match the training data almost perfectly.
-- **blue curve, error on the testing data.** it falls at first, because a method that is too simple misses the real pattern. then it rises, because the method starts chasing quirks.
-- **the best method is at the bottom of the blue curve**, not at the far right where the orange curve is lowest.
+- orange, training error: keeps falling as the method gets more flexible. a flexible enough method can match training data perfectly.
+- blue, testing error: falls at first (too stiff to see the pattern), then rises (starts chasing noise).
+- you want the bottom of the blue curve, not the far right where orange is lowest.
 
-this is a schematic of the typical shape for classical methods like lines and polynomials. very large neural networks can behave differently (an effect called double descent), so treat it as an intuition and not a law.
+this is the classic shape for simple models. very big neural networks can behave differently (people call it double descent), so treat the curve as intuition, not law.
 
-## 9. the method does not need to be fancy
+classification is graded the same way. build the tree from training people, walk each testing person down it, count the right answers. for numbers, smaller total gap wins. for groups, more right answers wins.
 
-new machine learning methods appear every year, each described as the newest and best. the video's point is that the name does not decide which to use. **the score on testing data decides.** a plain line that scores well beats a sophisticated method that scores badly.
+## here is where most people go wrong:
 
-▶ video: [8:17](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=497s)
+- **"it fits the data perfectly, so it is great."** that is the squiggle. fit on training data tells you almost nothing. fix: only the testing score counts.
+- **peeking at the testing data while building the method.** if you keep tweaking until the testing score looks good, the testing data has quietly become training data. fix: touch it once, at the end.
+- **"newer and fancier means better."** the video's point: a plain line that scores well beats a clever method that scores badly. fix: let the testing score decide.
+- **testing on data that is not really new.** same person in both sets, or the same benchmark trace. fix: make sure the test examples are truly unseen.
 
-## 10. grading the decision tree
+how to split training and testing properly is a topic of its own (the video points to another video). not needed now.
 
-the same rule works for classification. build the tree from training people. then take different people, the testing people, walk each one down the tree, and compare the tree's answer with what is true.
+## recap
 
-| testing person | path through the tree | tree says | in reality | result |
-|---|---|---|---|---|
-| 1 | no silly songs, no ML, no statistics | does not love | loves | wrong |
-| 2 | silly songs, interested in ML | loves | loves | right |
+- ML = find rules from examples because we cannot write them by hand.
+- two jobs: predict a number, classify into a group.
+- a method can fit its training data and still be bad on new data (overfitting).
+- so hide some data (testing data) and grade on that.
+- pick by testing score, not by fanciness.
 
-after all the testing people, count how many were right. compare that count with the same count for any other method, and pick the best one. for classification, "better" means more right answers. for prediction (section 6), it meant a smaller total gap.
+## test yourself
 
-▶ video: [9:00](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=540s)
+try them first. answers are folded below each.
 
-## 11. one open question: how to split the data
+1. a method gets 100% on its training data. should you trust it?
+   <details><summary>answer</summary>not yet. it may have memorised noise. only the score on hidden testing data tells you.</details>
+2. you tuned your method three times, each time checking the testing score and adjusting. what went wrong?
+   <details><summary>answer</summary>the testing data leaked into the fitting process. it is now partly training data, so the testing score is too optimistic.</details>
+3. is "how many runs will this batter score" a prediction or a classification? what about "will it rain tomorrow, yes or no"?
+   <details><summary>answer</summary>the first is a prediction (a number). the second is a classification (a group).</details>
 
-which examples go into training and which into testing? in the example it was arbitrary: the orange points could just as well have been the testing ones. there are proper methods for choosing the split. the video does not cover them and points to another video. they are not needed for this note.
+## watch and read
 
-▶ video: [11:30](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=690s)
+videos first:
+- the video this note follows: [StatQuest, a gentle introduction to machine learning](https://www.youtube.com/watch?v=Gv9_4yMHFhI).
+- StatQuest on bias and variance (the optional overfitting video on your reading list): [watch](https://www.youtube.com/watch?v=EuBBz3bI-aA).
 
----
+articles: Michael Nielsen's free book [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/) is what i would read next. chapter 1 uses the digit example you will meet in the next notes.
 
-## key terms
-
-| term | meaning |
-|---|---|
-| machine learning | getting a computer to find a pattern in examples and use it to guess about new cases |
-| prediction | guessing a number |
-| classification | guessing a group |
-| decision tree | a chain of yes/no questions that ends in a classification |
-| fitting | adjusting a method (drawing the line, building the tree) so it matches the data |
-| training data | the examples used for fitting |
-| testing data | new examples, hidden during fitting, used only for grading |
-| gap (error) | how far a prediction is from the real value |
-| overfitting | fitting the training data so closely that new data is predicted badly |
-
-## summary
-
-- machine learning means finding a pattern in examples and using it on new cases.
-- its two basic jobs are predicting a number and classifying into a group.
-- a method that fits the training data very closely may still predict new data badly (overfitting).
-- so always grade on testing data that was kept hidden during fitting.
-- pick the method with the best testing score, however plain it is.
-
-## check yourself
-
-try each question before reading the answer.
-
-1. a method scores perfectly on its training data. does that mean it is good?
-   *no. it may have memorised quirks (overfitting). only the score on testing data tells you.*
-2. what is testing data allowed to be used for?
-   *grading a finished method. never for fitting it.*
-3. is predicting how many runs a cricketer will score a prediction or a classification? is "will it rain, yes or no" one?
-   *the first is a prediction (a number). the second is a classification (a group).*
-4. a new method is described as the most advanced ever. should you use it?
-   *only if it scores best on testing data.*
-
-## why this matters for the rest of the reading list
-
-every later topic (neural networks, transformers, mixture-of-experts models) is a more powerful way of making predictions. the habit from this note carries over: when a paper reports how good a model or a trick is, ask whether that was measured on data the model had not seen.
+**jump to the moment in the video:** [what is ML 0:00](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=0s) · [line fit 2:25](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=145s) · [training vs testing 3:46](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=226s) · [grading by gaps 4:10](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=250s) · [the verdict 7:10](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=430s) · [do not trust fancy 8:17](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=497s) · [grading the tree 9:00](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=540s) · [how to split 11:30](https://www.youtube.com/watch?v=Gv9_4yMHFhI&t=690s)
 
 next: [02, matrix as a transformation](02_matrix_as_a_transformation.md).

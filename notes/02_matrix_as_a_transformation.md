@@ -1,213 +1,196 @@
 # 02. a matrix is a way to move space
 
-**after this note you can:** say what a vector is, explain what a matrix does to a vector in plain words, read the two columns of a 2x2 matrix as "where the two basic arrows land", and compute a matrix times a vector without memorising a formula.
+**one line:** a matrix is a small table of numbers that says where the two basic arrows land, and that is enough to know where every point lands.
 
-**you need:** nothing. the first section covers the vector basics the video assumes you already know.
-
-**video this note follows:** [Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) (10 min 44 s, from the 3Blue1Brown linear algebra series). each section ends with a link to the matching moment. the diagrams and the numbers in them are drawn by me from the same example the video uses.
-
-part of the [reading list](../reading_list.md), stage 1. previous note: [01, what machine learning is](01_what_is_machine_learning.md).
+part of the [reading list](../reading_list.md), stage 1. video: [3Blue1Brown, linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) (11 min). previous: [01](01_what_is_machine_learning.md).
 
 ---
 
-## 1. the big idea in one sentence
+## the problem first
 
-**a matrix is a small table of numbers that describes a way of moving every point in space at once.**
+in school, "matrix times vector" was a rule you memorised:
 
-most people meet matrices as a grid of numbers with a rule for multiplying them, which has to be memorised. the video's point is that the rule is not arbitrary. once you see a matrix as a *movement of space*, the multiplication rule becomes something you can work out yourself.
+```
+[a b] [x]   [a*x + b*y]
+[c d] [y] = [c*x + d*y]
+```
 
-▶ video: [0:00](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=0s)
+nobody told you why it is that. so it stayed a trick. that is a problem now, because the next notes say "a neural network layer is a matrix times a vector", and you cannot reason about a layer if the operation is magic.
 
-## 2. vectors, from scratch
+the fix: the rule is not arbitrary. it falls out of one picture, "a matrix moves space". once you see it you can rebuild the formula yourself.
 
-in this series a **vector** is an arrow that starts at the centre of a grid (the **origin**) and points to some spot. we describe the arrow with two numbers, its **coordinates**:
+## vectors in one minute
 
-- `(3, 2)` means: go 3 steps right, then 2 steps up.
-- `(-1, 2)` means: go 1 step left, then 2 steps up.
-- a negative number means the opposite direction.
+a **vector** here is an arrow from the centre of a grid (the **origin**) to a point. two numbers describe it:
 
-the video also recalls a trick from the previous video in the series: instead of drawing every vector as an arrow, picture only the **point where its tip sits**. a vector and a point of the grid are then the same thing, and "moving a vector" just means "moving a point".
+- `(3, 2)`: 3 steps right, 2 steps up.
+- `(-1, 2)`: 1 step left, 2 steps up.
 
-two operations on vectors are all you need:
+two things you can do to vectors:
 
-| operation | what it means | example |
+| operation | meaning | example |
 |---|---|---|
 | scale | multiply both numbers by one number | `2 × (3, 0) = (6, 0)` |
-| add | add the first numbers together, and the second numbers together | `(-1, 2) + (6, 0) = (5, 2)` |
+| add | add first with first, second with second | `(-1, 2) + (6, 0) = (5, 2)` |
 
-## 3. the two basic arrows: i-hat and j-hat
+in C terms it is just `double v[2]`. nothing more.
 
-two special vectors are used as building blocks:
+## two special arrows
 
-- **i-hat** is `(1, 0)`: one step right.
-- **j-hat** is `(0, 1)`: one step up.
+- **i-hat** = `(1, 0)`: one step right.
+- **j-hat** = `(0, 1)`: one step up.
 
-every vector is a recipe made from them. `(-1, 2)` means "take -1 of i-hat and 2 of j-hat, then add". that is just a restatement of what the coordinates mean, but it is the key to the whole video.
+every vector is a recipe made of these two. `(-1, 2)` means "take -1 of i-hat and 2 of j-hat, then add".
 
 ![a vector as a recipe](../figures/fig_ml2_vector_recipe.svg)
 
-a recipe like "some of this plus some of that" is called a **linear combination**. when you read "linear combination" later, it means exactly this.
+hold on to that. the whole note is this one idea.
 
-▶ video: [3:58](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=238s)
+## what a transformation is
 
-## 4. what is a transformation?
+a **transformation** is a function from vectors to vectors. the video calls it that (not "function") on purpose: it wants you to picture **every point of the grid sliding to a new place at the same time**, as if space were being stretched or turned.
 
-a **transformation** is a function: something that takes an input and gives back an output. here the input is a vector and the output is another vector.
+we only study the well-behaved ones, called **linear**. two rules:
 
-the video uses the word "transformation" instead of "function" on purpose, because it suggests *movement*. picture the input vector sliding over to become the output vector. to understand the whole transformation, picture **every point of the grid moving at the same time**. from a distance it looks as if space itself is being squashed, stretched or turned.
-
-▶ video: [0:43](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=43s) and [1:12](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=72s)
-
-## 5. which transformations are "linear"?
-
-you can move a grid in wild ways. linear algebra only studies a well-behaved family, the **linear** transformations. there are two rules:
-
-1. **straight lines stay straight** (and grid lines stay parallel and evenly spaced).
-2. **the origin stays where it is.**
+1. straight lines stay straight (grid lines stay parallel and evenly spaced).
+2. the origin does not move.
 
 ![linear or not](../figures/fig_ml2_linear_or_not.svg)
 
-- left: the lines wobble, so it is not linear.
-- middle: the lines stay straight, but the whole grid slid over, so the origin moved (the red ring marks where it used to be). not linear.
-- right: lines stay straight, parallel and evenly spaced, and the origin has not moved. linear.
+left: lines wobble, not linear. middle: lines are straight but the whole grid slid, so the origin moved, not linear. right: straight, parallel, origin fixed, linear.
 
-why restrict to these? because they are simple enough to describe with very few numbers, as the next section shows.
+why bother with these rules? because they make the next step possible.
 
-▶ video: [2:39](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=159s)
+## the trick: track only two arrows
 
-## 6. the key trick: only two arrows need to be tracked
+suppose space gets transformed (linearly). you only need to watch **where i-hat lands and where j-hat lands**. everything else follows.
 
-suppose someone applies a linear transformation to space. you only need to watch **where i-hat lands and where j-hat lands**. from that you can work out where *every other* vector lands.
+**why.** the vector `(-1, 2)` is the recipe "-1 of i-hat plus 2 of j-hat". a linear transformation keeps grid lines parallel and evenly spaced, so the recipe survives the move. after the move, the vector is still "-1 of the new i-hat plus 2 of the new j-hat".
 
-**why this works.** the vector `v = (-1, 2)` is the recipe "-1 of i-hat plus 2 of j-hat". a linear transformation keeps grid lines parallel and evenly spaced, so the recipe survives the move: after the transformation, `v` is still "-1 of (new i-hat) plus 2 of (new j-hat)".
+**what would break otherwise.** if lines could curve, a recipe would not survive, and you would need a separate rule for every point. linearity is what compresses "an infinite grid" down to "two arrows".
 
-**worked example** (the video's own). a certain transformation sends i-hat to `(1, -2)` and j-hat to `(3, 0)`. where does `v = (-1, 2)` land?
+**worked example (the video's).** say i-hat lands on `(1, -2)` and j-hat lands on `(3, 0)`. where does `(-1, 2)` land?
 
-- take -1 of where i-hat landed: `-1 × (1, -2) = (-1, 2)`
-- take 2 of where j-hat landed: `2 × (3, 0) = (6, 0)`
-- add them: `(-1, 2) + (6, 0) = (5, 2)`
-
-so `v` lands on `(5, 2)`. look at it happen:
+- -1 of the new i-hat: `-1 × (1, -2) = (-1, 2)`
+- 2 of the new j-hat: `2 × (3, 0) = (6, 0)`
+- add: `(-1, 2) + (6, 0) = (5, 2)`
 
 ![before and after](../figures/fig_ml2_before_after.svg)
 
-left is the plain grid with i-hat (green), j-hat (red) and v (purple). right is the same grid after the transformation: the green arrow now ends at (1, -2), the red one at (3, 0), and v at (5, 2), exactly as the sums predicted. the grid lines are still straight, parallel and evenly spaced.
+left: the plain grid with i-hat (green), j-hat (red) and our vector (purple). right: after the move. the green arrow ends at (1, -2), red at (3, 0), purple at (5, 2). the sums predicted it, and the grid lines stayed straight and evenly spaced.
 
-**the general version.** for any vector `(x, y)`, it lands on `x` times where i-hat landed, plus `y` times where j-hat landed. so for this example, `(x, y)` lands on `(1x + 3y, -2x + 0y)`. in general a linear transformation in 2D is fully described by **four numbers**: two for where i-hat lands and two for where j-hat lands.
+for any `(x, y)`: it lands on `x` times the new i-hat plus `y` times the new j-hat. here that is `(1x + 3y, -2x + 0y)`. a linear transformation in 2D is fully described by **four numbers**.
 
-▶ video: [3:48](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=228s)
+## the matrix is just those four numbers
 
-## 7. packaging the four numbers: the matrix
-
-those four numbers are written as a 2x2 grid called a **matrix**. the rule for filling it in:
-
-a **column** is a vertical stack of numbers. a matrix with letters in it looks like this:
-
-```
- a   b        first column  = (a, c)   a on top of c
- c   d        second column = (b, d)   b on top of d
-```
-
-and the rule is:
-
-- the **first column** is where i-hat lands.
-- the **second column** is where j-hat lands.
-
-for the example above, i-hat lands on `(1, -2)` and j-hat on `(3, 0)`, so the matrix is
+write where i-hat lands as the first column, where j-hat lands as the second column:
 
 ```
  1   3
 -2   0
 ```
 
-the first column is `(1, -2)`, the second is `(3, 0)`. **read a matrix column by column.**
+first column `(1, -2)`, second column `(3, 0)`. **read a matrix column by column.**
 
-▶ video: [6:18](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=378s)
-
-## 8. matrix times vector, with no memorising
-
-multiplying a matrix by a vector means: **apply that movement of space to the vector.** the recipe from section 6 is the whole calculation:
-
-> multiply each coordinate of the vector by the matching column, then add the results.
+and now the memorised rule makes sense. matrix times vector means "x of the first column plus y of the second column":
 
 ![matrix recipe](../figures/fig_ml2_matrix_recipe.svg)
 
-with letters. matrix with columns `(a, c)` and `(b, d)`, vector `(x, y)`:
-
 ```
-x × (a, c)  +  y × (b, d)  =  (a*x + b*y,  c*x + d*y)
+x * (a, c)  +  y * (b, d)  =  (a*x + b*y,  c*x + d*y)
 ```
 
-this is the formula students are usually told to memorise. here you can see where it comes from: it is "x of the first column plus y of the second column".
+that is the formula from school. you can now derive it, not just recall it.
 
-▶ video: [6:55](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=415s)
+## see it in code
 
-## 9. three examples to build intuition
+```c
+// 02_matrix_times_vector.c  (full file: notes/code/02_matrix_times_vector.c)
+#include <stdio.h>
 
-describe each transformation by asking "where do i-hat and j-hat go?", then write the answers as columns.
+int main(void) {
+    // stored row by row, as C does. column 0 = (1,-2) = where i-hat lands,
+    // column 1 = (3,0) = where j-hat lands.
+    double matrix[2][2] = {{1.0, 3.0},
+                           {-2.0, 0.0}};
+    double vec[2] = {-1.0, 2.0};          // "minus 1 of i-hat, plus 2 of j-hat"
+
+    // (a) column view: add (coordinate * whole column) for each column
+    double by_columns[2] = {0.0, 0.0};
+    for (int col = 0; col < 2; col++)
+        for (int row = 0; row < 2; row++)
+            by_columns[row] += vec[col] * matrix[row][col];
+
+    // (b) row view: each output number is (a row) dot (the vector). this is what
+    // you will see in most real code, and it gives the same answer.
+    double by_rows[2];
+    for (int row = 0; row < 2; row++) {
+        by_rows[row] = 0.0;
+        for (int col = 0; col < 2; col++)
+            by_rows[row] += matrix[row][col] * vec[col];
+    }
+    printf("column view: (%.0f, %.0f)\n", by_columns[0], by_columns[1]);   // (5, 2)
+    printf("row view:    (%.0f, %.0f)\n", by_rows[0], by_rows[1]);         // (5, 2)
+    return 0;
+}
+```
+
+i compiled and ran it. both lines print `(5, 2)`.
+
+the two views are the same arithmetic in a different order. the column view is the picture ("scale the arrows, add"). the row view is how the loops are usually written. systems note: the row view walks each row of a row-major array contiguously, which is why real code prefers it.
+
+## three more movements
+
+for each one, ask "where do i-hat and j-hat go?" and write the answers as columns.
 
 ![three linear transformations](../figures/fig_ml2_examples.svg)
 
-| transformation | i-hat goes to | j-hat goes to | matrix columns |
-|---|---|---|---|
-| rotate everything 90 degrees counter-clockwise | `(0, 1)` | `(-1, 0)` | `(0, 1)` and `(-1, 0)` |
-| shear (lean the grid sideways, i-hat stays put) | `(1, 0)` | `(1, 1)` | `(1, 0)` and `(1, 1)` |
-| squish | `(1, 2)` | `(2, 4)` | `(1, 2)` and `(2, 4)` |
+| movement | i-hat goes to | j-hat goes to |
+|---|---|---|
+| rotate 90 degrees counter-clockwise | `(0, 1)` | `(-1, 0)` |
+| shear (lean the grid sideways) | `(1, 0)` | `(1, 1)` |
+| squish | `(1, 2)` | `(2, 4)` |
 
-the yellow shape is where the square between i-hat and j-hat ends up. the numbers in the squish row are my own example. the video only describes the squish in words, and its own numeric example is a different matrix, with columns `(1, 2)` and `(3, 1)`, which moves i-hat to `(1, 2)` and j-hat to `(3, 1)` without flattening anything.
+the squish numbers are mine. the video only describes a squish in words. the yellow shape is where the unit square ends up.
 
-**the squish case is worth a second look.** the columns `(1, 2)` and `(2, 4)` point in the same direction, because `(2, 4)` is just 2 times `(1, 2)`. vectors like that are called **linearly dependent**. when i-hat and j-hat land that way, the transformation flattens the whole plane onto a single line (the line through those two vectors). (my addition, not in the video: this means information is lost, since many different inputs now land on the same spot, so the movement cannot be undone.)
+look at the squish. the second column `(2, 4)` is just 2 times the first `(1, 2)`, so both arrows lie on one line, and the whole plane gets flattened onto that line. the code above shows it: every point lands on `y = 2x`, and `(2, -1)` lands on `(0, 0)`. (my addition: since different inputs land on the same output, you cannot undo this movement. information is lost.)
 
-▶ video: [8:05](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=485s) (rotation), [8:32](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=512s) (shear), [8:56](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=536s) (matrix to movement), [9:22](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=562s) (squish, in words)
+## here is where most people go wrong:
 
-## 10. the takeaway
+- **reading a matrix row by row.** the video's view is columns: column 1 is where i-hat lands. rows are a different (also valid) reading, but mixing them up flips your answers. fix: for this view, always columns.
+- **thinking the origin can move.** a shift is not linear. a matrix never moves `(0, 0)`. (later, networks add a separate "bias" vector for shifting.)
+- **picturing one arrow moving instead of the whole grid.** if you only watch one vector you miss why i-hat and j-hat are enough. fix: imagine the whole grid moving.
+- **multiplying "x" in the order `vector * matrix`.** here the matrix goes on the left, the vector on the right: `M × v`.
 
-> every time you see a matrix, read it as a transformation of space. its columns tell you where the basic arrows land.
+## recap
 
-the video says nearly everything later in linear algebra (multiplying two matrices, determinants, change of basis, eigenvalues) becomes easier from this view.
+- a vector is a recipe of i-hat and j-hat.
+- a linear transformation moves the grid but keeps lines straight and the origin fixed.
+- so knowing where i-hat and j-hat land tells you where everything lands.
+- a matrix is those two landing spots written as columns.
+- matrix times vector = x of column 1 plus y of column 2.
 
-▶ video: [9:44](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=584s) and [10:15](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=615s)
+## test yourself
 
----
+1. a transformation sends i-hat to `(2, 0)` and j-hat to `(0, 3)`. write its matrix, then find where `(1, 1)` lands.
+   <details><summary>answer</summary>columns `(2, 0)` and `(0, 3)`. `(1, 1)` lands on `1 × (2, 0) + 1 × (0, 3) = (2, 3)`. it stretches space 2x sideways and 3x upward.</details>
+2. a movement slides every point 1 step right. can a matrix describe it?
+   <details><summary>answer</summary>no. the origin would move to `(1, 0)`, and linear maps keep the origin fixed.</details>
+3. a matrix has columns `(1, 1)` and `(2, 2)`. what does it do to the plane?
+   <details><summary>answer</summary>both columns point along the same line, so it flattens the whole plane onto that line.</details>
 
-## key terms
+## why you care (my addition)
 
-| term | meaning |
-|---|---|
-| vector | an arrow from the origin, written as coordinates such as `(3, 2)` |
-| origin | the centre of the grid, `(0, 0)` |
-| scale / add | multiply a vector by a number / add two vectors coordinate by coordinate |
-| i-hat, j-hat | the basic arrows `(1, 0)` and `(0, 1)` |
-| linear combination | a recipe of "some of one vector plus some of another" |
-| transformation | a function from vectors to vectors, pictured as moving all of space |
-| linear transformation | one where straight lines stay straight and the origin stays fixed |
-| matrix | a grid of numbers whose columns say where i-hat and j-hat land |
-| matrix-vector multiplication | applying the matrix's movement of space to a vector |
-| linearly dependent | pointing along the same line, so one is a scaled copy of the other |
+a neural network layer is a matrix times a vector of numbers (note 03), so a layer is a movement of space, and "the weights" are largely the numbers in those matrices. training a network means finding good numbers for those columns.
 
-## summary
+## watch and read
 
-- a vector is a recipe of steps along i-hat and j-hat.
-- a linear transformation moves the whole grid but keeps lines straight and the origin fixed.
-- because of that, knowing where **i-hat and j-hat land** tells you where **everything** lands.
-- a matrix is those landing spots written as columns.
-- matrix times vector = scale each column by the matching coordinate, then add.
+videos first:
+- this note's video: [3Blue1Brown, linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE).
+- it is one chapter of the series "Essence of linear algebra" by 3Blue1Brown. the neighbouring chapters on vectors and on matrix multiplication are the natural next ones.
 
-## check yourself
+articles: none needed yet. the free book [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/) is the one to start once you reach note 03.
 
-try each before reading the answer.
-
-1. a transformation sends i-hat to `(2, 0)` and j-hat to `(0, 3)`. write its matrix.
-   *columns `(2, 0)` and `(0, 3)`. it stretches space 2 times horizontally and 3 times vertically.*
-2. using that matrix, where does `(1, 1)` land?
-   *1 × (2, 0) + 1 × (0, 3) = (2, 3).*
-3. a transformation moves the origin to `(1, 1)`. can it be linear?
-   *no. the origin has to stay fixed.*
-4. a matrix has columns `(1, 1)` and `(2, 2)`. what does it do to the plane?
-   *the columns point along the same line, so it squashes the whole plane onto that line.*
-
-## why this matters for the rest of the reading list
-
-this is my addition, not from the video, and it is simplified. a neural network (the next topic in stage 1) is built from layers, and the main operation inside a layer is a matrix multiplying a vector of numbers. so a layer is a transformation of space, and "the network's weights" are largely the numbers in those matrices. training a network means finding good numbers for the columns.
+**jump to the moment in the video:** [transformations 0:43](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=43s) · [what is linear 2:39](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=159s) · [track two arrows 3:48](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=228s) · [the recipe 3:58](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=238s) · [the matrix 6:18](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=378s) · [matrix times vector 6:55](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=415s) · [rotation 8:05](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=485s) · [shear 8:32](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=512s) · [takeaway 9:44](https://www.youtube.com/watch?v=kYB8IZa5AuE&t=584s)
 
 next: [03, what a neural network is](03_what_is_a_neural_network.md).

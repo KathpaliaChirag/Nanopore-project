@@ -1,206 +1,197 @@
 # 03. what a neural network is
 
-**after this note you can:** say what a neuron and a layer are, explain why a network has layers, describe what a weight and a bias do, compute the output of one neuron by hand, and explain where the roughly 13,000 weights and biases of the example network come from.
+**one line:** a neural network is a big function made of layers, where each layer does a matrix multiply, adds a bias, and squishes the result, and all the "knowledge" lives in a pile of numbers called weights and biases.
 
-**you need:** the idea of a function (a box that turns an input into an output). the last section links the topic to the previous note, [02, matrix as a transformation](02_matrix_as_a_transformation.md), but you can read this one without it.
-
-**video this note follows:** [But what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk) (3Blue1Brown, 18 min). each section ends with a link to the matching moment. the diagrams, and the numbers in them, are my own, built on the video's example.
-
-part of the [reading list](../reading_list.md), stage 1. the video covers the **structure** of a network. how a network **learns** is the next video in the series, and the reading list covers it with the gradient descent and backpropagation items.
+part of the [reading list](../reading_list.md), stage 1. video: [3Blue1Brown, but what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk) (18 min). previous: [02, matrix as a transformation](02_matrix_as_a_transformation.md).
 
 ---
 
-## 1. the task: recognising a handwritten digit
+## the problem first
 
-look at a sloppily handwritten 3, shrunk to a tiny image of 28 by 28 pixels. you recognise it instantly. every other 3 you have seen is a different pattern of pixels, and you still recognise it.
+look at a sloppy handwritten 3, shrunk to 28 by 28 pixels. you read it instantly. now write a program that takes those 784 pixel brightness values and prints "3".
 
-now try to write a program that takes those 784 pixel values (28 × 28) and prints which digit it is. the video's point: this goes from trivially easy for a person to very hard for a programmer. you cannot easily write down the rules for "what makes a 3", so we build something that can **learn** the rules from examples. that something is a neural network.
+try writing the rules. "a 3 has two bumps on the right"? every person draws bumps differently, and the pixels shift around. you cannot write down what makes a 3, but you can recognise one. this is the same wall as in [note 01](01_what_is_machine_learning.md).
 
-▶ video: [0:04](https://www.youtube.com/watch?v=aircAruvnKk&t=4s), [0:49](https://www.youtube.com/watch?v=aircAruvnKk&t=49s) (the hard part) and [1:15](https://www.youtube.com/watch?v=aircAruvnKk&t=75s) (what the video will show)
+so we want a **function with 784 numbers in and 10 numbers out** (one per digit) that is flexible enough to have the right rules inside it, and whose insides we can adjust using examples. that function is the neural network.
 
-## 2. a neuron is just a number
+## the building block: a neuron is a number
 
-the name "neural network" comes from the brain, but for now a **neuron** is nothing fancier than **a thing that holds a number between 0 and 1.**
+forget the brain for now. a **neuron** is something that holds **one number between 0 and 1**. in C: a `double`.
 
-the first neurons of our network each hold one pixel of the image: 0 for a black pixel, 1 for a white pixel, grey in between. 28 × 28 pixels means 784 neurons.
+the first layer has one neuron per pixel: 0 for black, 1 for white, grey between. 28 × 28 = 784 neurons.
 
 ![an image is a grid of numbers](../figures/fig_ml3_pixels.svg)
 
-the number a neuron holds is called its **activation**. picture a neuron as "lit up" when its activation is close to 1 and dark when it is close to 0.
+the number a neuron holds is its **activation**. close to 1 = "lit up".
 
-▶ video: [2:52](https://www.youtube.com/watch?v=aircAruvnKk&t=172s) and [3:25](https://www.youtube.com/watch?v=aircAruvnKk&t=205s)
+## layers
 
-## 3. layers
+neurons sit in columns called **layers**. the example network:
 
-neurons are organised into columns called **layers**. the example network has four:
-
-| layer | name | size | what it holds |
+| layer | name | neurons | what it holds |
 |---|---|---|---|
-| 1 | input layer | 784 neurons | one per pixel of the image |
-| 2 | hidden layer 1 | 16 neurons | no obvious meaning yet |
-| 3 | hidden layer 2 | 16 neurons | no obvious meaning yet |
-| 4 | output layer | 10 neurons | one per digit 0 to 9: how strongly the network believes the image is that digit |
+| 1 | input | 784 | one per pixel |
+| 2 | hidden 1 | 16 | nothing you can name yet |
+| 3 | hidden 2 | 16 | nothing you can name yet |
+| 4 | output | 10 | one per digit: how strongly the network believes it |
 
-the two hidden layers of 16 are, in the video's words, a somewhat arbitrary choice, and 16 "was just a nice number". real networks vary these a lot.
+(the 16 is arbitrary. the video says it was a nice number. real networks vary this a lot.)
 
-the rule of operation: **the activations in one layer determine the activations in the next.** feed an image in, light up the 784 input neurons, and a wave of activations flows layer by layer to the output. the brightest output neuron is the network's answer.
+the one rule: **the activations of one layer determine the activations of the next.** light up the input, a wave flows through, and the brightest output neuron is the answer.
 
 ![a neural network](../figures/fig_ml3_network.svg)
 
-the picture shows only some of the neurons in the first three layers. every line is a connection, and the next sections explain what those connections hold.
+## why layers? an honest hope
 
-▶ video: [3:46](https://www.youtube.com/watch?v=aircAruvnKk&t=226s) and [4:03](https://www.youtube.com/watch?v=aircAruvnKk&t=243s)
+why would a stack of layers be able to read digits? the video gives a hope, and says it is only a hope:
 
-## 4. why layers? the hope
-
-why would a layered structure be able to recognise digits? the video offers a hope, and is careful to call it a hope.
-
-people recognise a digit by its pieces: a 9 is a loop on top plus a line on the right. an 8 is a loop on top plus a loop below. a 4 is three lines. a loop itself can be broken down further, into little edges. so the hope:
-
-- the first hidden layer picks out little edges,
-- the second hidden layer combines edges into bigger pieces (loops, long lines),
-- the output layer combines pieces into a digit.
+people recognise a 9 as "a loop on top plus a stick". a loop is made of little edges. so maybe layer 2 finds edges, layer 3 combines edges into loops and sticks, layer 4 combines those into a digit.
 
 ![the hope](../figures/fig_ml3_hope.svg)
 
-this idea of building up from simple parts to complex ones ("layers of abstraction") is useful beyond images. for speech, raw sound becomes distinct sounds, then syllables, then words, then phrases. whether the trained network really does this is a separate question, which the video promises to come back to.
+hold this loosely. [note 04](04_gradient_descent.md) shows that for this network, the trained layers do not actually do that. the hope is why we pick the layered shape, not a promise about what it learns.
 
-▶ video: [5:36](https://www.youtube.com/watch?v=aircAruvnKk&t=336s), [5:54](https://www.youtube.com/watch?v=aircAruvnKk&t=354s) and [6:54](https://www.youtube.com/watch?v=aircAruvnKk&t=414s)
+## how one neuron gets its number
 
-## 5. how one neuron gets its number: weights
+pick a neuron in layer 2. it is connected to every neuron in layer 1. each connection has a number on it called a **weight**.
 
-here is the actual mechanism. pick one neuron in the second layer, and suppose we want it to light up when the image has an edge in some particular spot.
+the neuron's value is built in three steps:
 
-**every connection into the neuron has a number called a weight.** the neuron's value is built in two steps. first, multiply each incoming activation by its weight, and add everything up. this is the **weighted sum**.
+1. multiply each input activation by its weight, and add them all up. this is the **weighted sum**. (it is a dot product, exactly the row view from note 02.)
+2. add one more number, the **bias**.
+3. squash the result into 0 to 1 with a function called the **sigmoid**.
 
-(the three glosses below are my plain-words paraphrase, not the video's wording.)
+> **activation = sigmoid( weighted sum + bias )**
 
-- a **positive weight** says "when this input is bright, push me up".
-- a **negative weight** says "when this input is bright, push me down".
-- a weight of 0 says "ignore this input".
+**what the weights mean.** (my plain-words reading, not the video's wording.)
+- positive weight: "when this input is bright, push me up".
+- negative weight: "when this input is bright, push me down".
+- zero: ignore this input.
 
-so by choosing the weights, you choose which pattern of pixels the neuron responds to. to detect an edge, put positive weights on the pixels where the bright bar should be and negative weights on the pixels around it:
+so the weights choose which pixel pattern the neuron cares about. here is an edge detector, weights shown as a grid:
 
 ![a weight pattern that detects an edge](../figures/fig_ml3_edge_weights.svg)
 
-the weights are drawn as a small grid (green positive, red negative, grey zero), as in the video. multiplying image A pixel by pixel with the weights and adding up gives **+8**: all 8 bright pixels sit on green weights, nothing sits on red. image B is completely bright, so its 8 positive and 16 negative hits cancel out to **-8**. every pixel outside the red-and-green block has a weight of 0, so it adds nothing to the sum. only the image with a bright bar *and* a dark surround makes the weighted sum large, which is exactly an edge detector.
+green = positive, red = negative, every other weight is 0. image A has a bright bar exactly on the green cells: 8 bright pixels × positive weights = **+8**. image B is bright everywhere: 8 positive hits and 16 negative hits cancel to **-8**. only "bright bar with a dark border" gives a big sum. that is an edge detector, built purely from weights.
 
-▶ video: [8:24](https://www.youtube.com/watch?v=aircAruvnKk&t=504s), [9:09](https://www.youtube.com/watch?v=aircAruvnKk&t=549s) and [9:22](https://www.youtube.com/watch?v=aircAruvnKk&t=562s)
+**why the bias.** maybe you want the neuron to fire only when the sum is above 10, not above 0. subtracting 10 first does that. the bias sets how easily the neuron switches on.
 
-## 6. squishing and the bias
+**why the squish.** the weighted sum can be any number, -500 or +9000. but every neuron is supposed to hold 0 to 1 so that the next layer sees well-behaved inputs. sigmoid maps very negative to about 0, very positive to about 1, and 0 to exactly 0.5. (the formula is `1 / (1 + e^-x)`, you do not need it to follow along.)
 
-the weighted sum can be any number, large or negative. but a neuron should hold a number between 0 and 1. so the sum is passed through a **squishing function** that maps every number into that range. the video's choice is the **sigmoid** (also called the logistic curve): very negative inputs come out close to 0, very positive ones close to 1, and it increases steadily around an input of 0 (my addition: at exactly 0 it outputs 0.5). (the formula, which the video does not give, is `1 / (1 + e^(-x))`. you do not need it to follow along.)
+## worked example, with numbers
 
-one more knob. maybe you do not want the neuron to switch on as soon as the sum is above 0. maybe you want it on only when the sum is above 10. so before squishing, you add a fixed number called the **bias**, here -10. the bias sets **how high the weighted sum has to be before the neuron becomes meaningfully active.**
-
-> **one neuron:** activation = sigmoid( weighted sum + bias )
-
-a full worked example with made-up numbers:
+four inputs `0.9, 0.1, 0.8, 0.2`, weights `2.0, -1.0, 1.5, -2.0`, bias `-2`.
 
 ![one neuron](../figures/fig_ml3_one_neuron.svg)
 
-four inputs `0.9, 0.1, 0.8, 0.2` with weights `2.0, -1.0, 1.5, -2.0` give a weighted sum of `1.8 - 0.1 + 1.2 - 0.4 = 2.5`. add a bias of `-2`, giving `0.5`. sigmoid of `0.5` is about `0.62`, so the neuron holds 0.62. had the bias been -10, the sum would have been `-7.5` and the neuron would sit near 0 (about 0.0006).
+- weighted sum: `0.9×2.0 + 0.1×(-1.0) + 0.8×1.5 + 0.2×(-2.0) = 1.8 - 0.1 + 1.2 - 0.4 = 2.5`
+- add bias: `2.5 - 2 = 0.5`
+- sigmoid(0.5) = 0.6225. the neuron holds **0.62**.
+- if the bias had been -10: sum = -7.5, neuron ≈ **0.0006**, basically off.
 
-in short: **weights say what pattern the neuron looks for. the bias says how easily it fires.**
+same thing in C, for a whole layer at once:
 
-▶ video: [10:28](https://www.youtube.com/watch?v=aircAruvnKk&t=628s), [10:32](https://www.youtube.com/watch?v=aircAruvnKk&t=632s) and [11:21](https://www.youtube.com/watch?v=aircAruvnKk&t=681s)
+```c
+// 03_forward_pass.c  (full file: notes/code/03_forward_pass.c)
+#include <stdio.h>
+#include <math.h>
 
-## 7. counting the knobs
+// squash any number into (0, 1)
+static double sigmoid(double z) { return 1.0 / (1.0 + exp(-z)); }
 
-now repeat that for every neuron. each neuron in the second layer connects to **all 784** pixel neurons, with its own weight on each connection, plus its own bias. for the whole layer of 16 neurons:
+// one layer: out = sigmoid(W * in + b).
+// W is stored row by row: row j holds the weights of output neuron j.
+static void layer_forward(int n_in, int n_out, const double *W, const double *b,
+                          const double *in, double *out) {
+    for (int j = 0; j < n_out; j++) {                 // for each neuron in the next layer
+        double weighted_sum = 0.0;
+        for (int i = 0; i < n_in; i++)                // multiply each input by its weight...
+            weighted_sum += W[j * n_in + i] * in[i];  // ...and add (a dot product)
+        out[j] = sigmoid(weighted_sum + b[j]);        // add the bias, then squish
+    }
+}
+```
 
-- weights: 784 × 16 = 12,544
-- biases: 16
+running it on the example above prints `weighted sum + bias = 0.50, neuron holds 0.6225` and `with bias -10 the neuron holds 0.0006`. i ran it.
 
-and the other layers connect the same way. adding it all up gives 12,560 + 272 + 170 = **13,002**:
+**the whole network is that function, called three times in a row.** layer 1 to 2, then 2 to 3, then 3 to 4. that is all inference is.
+
+## counting the knobs
+
+layer 1 to 2: each of 16 neurons connects to all 784 inputs, so 784 × 16 = 12,544 weights, plus 16 biases. same for the other layers:
 
 ![counting the parameters](../figures/fig_ml3_parameters.svg)
 
-the video rounds this to "almost exactly 13,000". each of those numbers is a knob that can be turned, and together they decide what the network does. all the weights and biases together are called the network's **parameters**, so you will hear this described as a network with about 13,000 parameters. **learning means getting the computer to find a good setting for all these numbers** so that the network solves the task. how it finds them is the topic of the next video.
+| step | weights | biases |
+|---|---|---|
+| 784 → 16 | 12,544 | 16 |
+| 16 → 16 | 256 | 16 |
+| 16 → 10 | 160 | 10 |
+| total | 12,960 | 42 |
 
-the video suggests a fun and slightly horrifying thought experiment: setting all 13,000 numbers by hand, so that layer 2 picks up edges and layer 3 picks up patterns. nobody does this, but thinking about it makes the numbers feel meaningful instead of like a black box, and gives you somewhere to start when a network misbehaves.
+12,960 + 42 = **13,002**. the video says "about 13,000". all weights and biases together are the network's **parameters**.
 
-▶ video: [12:00](https://www.youtube.com/watch?v=aircAruvnKk&t=720s), [12:18](https://www.youtube.com/watch?v=aircAruvnKk&t=738s) and [12:43](https://www.youtube.com/watch?v=aircAruvnKk&t=763s)
+**systems view.** as 32-bit floats that is 13,002 × 4 = 52,008 bytes, about 50.8 KiB. so this toy network is a small array of floats that fits in an L2 cache. "knowledge" = numbers sitting in memory. that picture matters later: a big model is the same thing with billions of floats, and the cost is moving them around.
 
-## 8. the compact way to write it
+**learning** means finding good values for all those parameters. how to find them is the next note.
 
-writing all of the above neuron by neuron is clumsy. the standard compact form packs a whole layer into one expression, using the vectors and matrices from the previous note:
+## the compact form
 
-- put the activations of a layer in a **column** (a vector).
-- put all the weights in a **matrix**, where **each row holds the weights of one neuron in the next layer.**
-- put the biases in a vector.
+writing neuron by neuron is clumsy. using note 02:
 
-then one layer's step is:
+- activations of a layer: a column vector `a`
+- weights: a matrix `W`, **one row per neuron in the next layer**
+- biases: a vector `b`
 
-> **next activations = sigmoid( W × activations + b )**
->
-> here **W** is the weight matrix and **b** is the vector of biases. W has 16 rows (one per neuron in the next layer) and 784 columns (one per neuron in the previous layer), written 16 × 784.
+> **next activations = sigmoid( W × a + b )**, with sigmoid applied to each number separately.
 
-with the sigmoid applied to every number in the result separately.
+for layer 1 to 2, `W` is 16 rows by 784 columns.
 
 ![matrix form](../figures/fig_ml3_matrix_form.svg)
 
-multiplying the matrix by the column does, in one go, exactly the weighted sums from section 5: row 1 gives neuron 1's weighted sum, row 2 gives neuron 2's, and so on. this is also why the code is short and fast: matrix multiplication is something computers are very well optimised for. the video's advice for anyone who wants this solid is chapter 3 of its linear algebra series, the one on matrices as transformations of space. the previous note follows that video.
+row 1 of the multiply is neuron 1's weighted sum, row 2 is neuron 2's, and so on. that is why the C code above has two loops and why GPUs love this: it is one big matrix multiply.
 
-▶ video: [13:32](https://www.youtube.com/watch?v=aircAruvnKk&t=812s) and [13:41](https://www.youtube.com/watch?v=aircAruvnKk&t=821s)
+## a note on sigmoid vs ReLU
 
-## 9. the whole network is one function
-
-each neuron can be seen as a function: it takes the outputs of the previous layer and returns a number between 0 and 1. and the entire network is a function too: **784 numbers in, 10 numbers out.** it is an absurdly complicated function, with about 13,000 parameters and many matrix multiplications and squishings chained together, but it is "just a function nonetheless". the video finds it reassuring that it looks complicated, because a simpler function would have little hope of recognising digits.
-
-▶ video: [15:18](https://www.youtube.com/watch?v=aircAruvnKk&t=918s) and [15:39](https://www.youtube.com/watch?v=aircAruvnKk&t=939s)
-
-## 10. a note on sigmoid versus ReLU
-
-in a short interview at the end, the video's guest points out that few modern networks use sigmoid. most use **ReLU**, short for **rectified linear unit**, which is simply "take the larger of 0 and the number": negative sums become 0, positive sums pass through unchanged. she says ReLU turned out to be easier to train for very deep networks, and was partly motivated by the biological picture of a neuron being either active or not.
+the video's guest explains that most modern networks use **ReLU** instead of sigmoid. ReLU = "take the bigger of 0 and the number": negative becomes 0, positive passes through. it turned out easier to train for deep networks.
 
 ![sigmoid and ReLU](../figures/fig_ml3_sigmoid_relu.svg)
 
-so the structure you learned (weights, bias, a squishing step, layer after layer) is the same. only the squishing function changes.
+the structure is unchanged: weights, bias, squish, layer after layer. only the squish function differs.
 
-▶ video: [17:15](https://www.youtube.com/watch?v=aircAruvnKk&t=1035s) and [17:39](https://www.youtube.com/watch?v=aircAruvnKk&t=1059s)
+## here is where most people go wrong:
 
----
+- **mixing up activation and weight.** activations are values that flow through for one image. weights are the fixed knobs that belong to the network. fix: activations change per input, weights do not.
+- **forgetting the biases when counting.** 12,960 weights is not 13,002. there are 42 biases too.
+- **believing hidden layers literally find edges and loops.** that was a hope. the next note shows what actually happens.
+- **putting the bias after the squish.** it goes inside: `sigmoid(sum + bias)`.
+- **thinking the network is magic.** it is one function with 13,002 numbers in it, built from loops you could write in an afternoon.
 
-## key terms
+## recap
 
-| term | meaning |
-|---|---|
-| neuron | a thing that holds a number between 0 and 1 |
-| activation | the number a neuron holds |
-| layer | a column of neurons |
-| input / output layer | the first and last layers. input holds the data, output holds the answer |
-| hidden layer | a layer in between |
-| weight | a number on a connection, saying how strongly an input pushes a neuron up or down |
-| weighted sum | each input times its weight, all added up |
-| bias | a number added to the weighted sum, setting how easily the neuron switches on |
-| sigmoid, ReLU | functions that turn the sum into an activation |
-| parameters | all the weights and biases, the knobs that learning adjusts |
+- a neuron holds a number from 0 to 1. layers pass numbers forward.
+- one neuron: `sigmoid(weighted sum + bias)`.
+- weights choose what pattern it looks for, bias chooses how easily it fires.
+- the example network has 13,002 parameters. that is the thing training adjusts.
+- a layer is `sigmoid(W a + b)`, a matrix multiply plus a squish.
 
-## summary
+## test yourself
 
-- a neuron holds a number between 0 and 1.
-- layers of neurons pass activations forward: each layer's numbers are computed from the previous layer's.
-- one neuron: `activation = squish( weighted sum of inputs + bias )`.
-- weights decide what the neuron looks for, and the bias decides how easily it switches on.
-- the example network has about 13,000 weights and biases. learning means finding good values for them.
-- the whole network is one big function: 784 numbers in, 10 numbers out.
+1. a neuron has two inputs `1.0` and `0.5`, weights `2` and `-4`, bias `+1`. what is the number before the squish, and roughly after sigmoid?
+   <details><summary>answer</summary>1.0×2 + 0.5×(-4) + 1 = 2 - 2 + 1 = 1. sigmoid(1) is about 0.73.</details>
+2. a tiny network has 4 inputs, one hidden layer of 3 neurons, and 2 outputs. how many weights and biases?
+   <details><summary>answer</summary>4×3 + 3 = 15 for the first step, 3×2 + 2 = 8 for the second. total 23.</details>
+3. in `W × a + b`, what does one row of `W` describe?
+   <details><summary>answer</summary>the weights of one neuron in the next layer. its dot product with `a` is that neuron's weighted sum.</details>
 
-## check yourself
+## watch and read
 
-try each question before reading the answer.
+videos first:
+- this note's video: [3Blue1Brown, but what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk).
+- StatQuest has a gentler, slower take: "Neural Networks Pt. 1: Inside the Black Box" (search the title on YouTube, i am not sure of the exact link, so verify).
 
-1. a neuron has two inputs, `1.0` and `0.5`, with weights `2` and `-4`, and a bias of `+1`. what is the number before squishing?
-   *1.0 × 2 + 0.5 × -4 + 1 = 2 - 2 + 1 = 1. after sigmoid it is about 0.73.*
-2. what would a large negative bias do to that neuron?
-   *it would push the sum far below 0, so the neuron would stay near 0 (off) unless the inputs were very strong.*
-3. a tiny network has 4 input neurons, one hidden layer of 3 neurons, and 2 output neurons. how many weights and biases does it have?
-   *4 × 3 + 3 = 15 for the first step, and 3 × 2 + 2 = 8 for the second. 23 in total.*
-4. in the matrix form, what does one row of the weight matrix describe?
-   *the weights of one neuron in the next layer. multiplying that row by the activations gives that neuron's weighted sum.*
+articles: [Neural Networks and Deep Learning, chapter 1](http://neuralnetworksanddeeplearning.com/chap1.html) by Michael Nielsen builds the same digit network with code.
 
-## why this matters for the rest of the reading list
+**jump to the moment in the video:** [the task 0:49](https://www.youtube.com/watch?v=aircAruvnKk&t=49s) · [neuron = number 2:52](https://www.youtube.com/watch?v=aircAruvnKk&t=172s) · [layers 3:46](https://www.youtube.com/watch?v=aircAruvnKk&t=226s) · [the hope 5:36](https://www.youtube.com/watch?v=aircAruvnKk&t=336s) · [weights 8:24](https://www.youtube.com/watch?v=aircAruvnKk&t=504s) · [sigmoid and bias 10:28](https://www.youtube.com/watch?v=aircAruvnKk&t=628s) · [13,000 knobs 12:00](https://www.youtube.com/watch?v=aircAruvnKk&t=720s) · [matrix form 13:32](https://www.youtube.com/watch?v=aircAruvnKk&t=812s) · [a network is a function 15:18](https://www.youtube.com/watch?v=aircAruvnKk&t=918s) · [ReLU 17:15](https://www.youtube.com/watch?v=aircAruvnKk&t=1035s)
 
-this is my addition, not from the video. the matrix step from section 8 is the same "matrix times vector" you met in the previous note. there, a 2 × 2 matrix moved a flat grid. here, a 16 × 784 matrix turns a list of 784 numbers into a list of 16, and the squishing function then bends the result. so a neural network alternates between a linear movement of space (the matrix) and a bend (the squish). transformers and mixture-of-experts models later in the reading list are made of the same pieces, arranged more cleverly.
-
-next in the reading list: play with the [TensorFlow Playground](https://playground.tensorflow.org/) (no code), then [04, gradient descent](04_gradient_descent.md), which is how the weights and biases get found.
+next: [04, gradient descent](04_gradient_descent.md).

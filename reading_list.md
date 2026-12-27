@@ -12,7 +12,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 2. watch the video, then write two lines in your own words.
 3. answer the self-check before moving on. if you cannot, rewatch.
 4. skip items marked (optional) on the first pass.
-5. this file is the index. a "notes" link after a video opens its notes file in `notes/`, with diagrams and timestamped section links.
+5. this file is the index. a "notes" link after a video opens its notes file in `notes/`, with diagrams, a small C example, a self-test, and links to the exact video moments.
 
 ## words you will meet
 
@@ -34,7 +34,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 - [ ] try it: [TensorFlow Playground](https://playground.tensorflow.org/), no code
 - [ ] [gradient descent](https://www.youtube.com/watch?v=IHZwWFHWa-w) ([notes](notes/04_gradient_descent.md))
 - [ ] (optional) [chain rule](https://www.youtube.com/watch?v=wl1myxrtQHQ) ([notes](notes/05_chain_rule.md))
-- [ ] [backpropagation](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
+- [ ] [backpropagation](https://www.youtube.com/watch?v=Ilg3gGewQ5U) ([notes](notes/06_backpropagation.md))
 - [ ] (optional) [backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8)
 - [ ] (optional) code it: [Karpathy, micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0)
 - [ ] (optional) [overfitting, bias and variance](https://www.youtube.com/watch?v=EuBBz3bI-aA)
