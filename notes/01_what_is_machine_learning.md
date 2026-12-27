@@ -201,4 +201,4 @@ try each question before reading the answer.
 
 every later topic (neural networks, transformers, mixture-of-experts models) is a more powerful way of making predictions. the habit from this note carries over: when a paper reports how good a model or a trick is, ask whether that was measured on data the model had not seen.
 
-next in the reading list: [matrix as a transformation](../reading_list.md). notes not written yet.
+next: [02, matrix as a transformation](02_matrix_as_a_transformation.md).
