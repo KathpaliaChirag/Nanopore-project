@@ -12,6 +12,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 2. watch the video, then write two lines in your own words.
 3. answer the self-check before moving on. if you cannot, rewatch.
 4. skip items marked (optional) on the first pass.
+5. this file is the index. a "notes" link after a video opens its notes file in `notes/`, with diagrams and timestamped section links.
 
 ## words you will meet
 
@@ -27,7 +28,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 
 ## stage 1: how a neural network learns
 
-- [ ] [what machine learning is](https://www.youtube.com/watch?v=Gv9_4yMHFhI) ([notes](moe_notes.md#1-what-machine-learning-is-statquest))
+- [ ] [what machine learning is](https://www.youtube.com/watch?v=Gv9_4yMHFhI) ([notes](notes/01_what_is_machine_learning.md))
 - [ ] [matrix as a transformation](https://www.youtube.com/watch?v=kYB8IZa5AuE)
 - [ ] [what a neural network is](https://www.youtube.com/watch?v=aircAruvnKk)
 - [ ] try it: [TensorFlow Playground](https://playground.tensorflow.org/), no code
