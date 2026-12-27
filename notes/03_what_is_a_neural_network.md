@@ -203,4 +203,4 @@ try each question before reading the answer.
 
 this is my addition, not from the video. the matrix step from section 8 is the same "matrix times vector" you met in the previous note. there, a 2 × 2 matrix moved a flat grid. here, a 16 × 784 matrix turns a list of 784 numbers into a list of 16, and the squishing function then bends the result. so a neural network alternates between a linear movement of space (the matrix) and a bend (the squish). transformers and mixture-of-experts models later in the reading list are made of the same pieces, arranged more cleverly.
 
-next in the reading list: play with the [TensorFlow Playground](https://playground.tensorflow.org/) (no code), then [gradient descent](../reading_list.md), which is how the weights and biases get found.
+next in the reading list: play with the [TensorFlow Playground](https://playground.tensorflow.org/) (no code), then [04, gradient descent](04_gradient_descent.md), which is how the weights and biases get found.

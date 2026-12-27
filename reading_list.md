@@ -32,7 +32,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 - [ ] [matrix as a transformation](https://www.youtube.com/watch?v=kYB8IZa5AuE) ([notes](notes/02_matrix_as_a_transformation.md))
 - [ ] [what a neural network is](https://www.youtube.com/watch?v=aircAruvnKk) ([notes](notes/03_what_is_a_neural_network.md))
 - [ ] try it: [TensorFlow Playground](https://playground.tensorflow.org/), no code
-- [ ] [gradient descent](https://www.youtube.com/watch?v=IHZwWFHWa-w)
+- [ ] [gradient descent](https://www.youtube.com/watch?v=IHZwWFHWa-w) ([notes](notes/04_gradient_descent.md))
 - [ ] (optional) [chain rule](https://www.youtube.com/watch?v=wl1myxrtQHQ)
 - [ ] [backpropagation](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
 - [ ] (optional) [backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8)
