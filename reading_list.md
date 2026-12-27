@@ -39,7 +39,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 - [ ] (optional) code it: [Karpathy, micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0) ([notes](notes/08_micrograd.md))
 - [ ] (optional) [overfitting, bias and variance](https://www.youtube.com/watch?v=EuBBz3bI-aA) ([notes](notes/09_overfitting_bias_variance.md))
 - [ ] [softmax](https://www.youtube.com/watch?v=KpKog-L9veg) ([notes](notes/10_softmax.md))
-- [ ] (optional) [cross-entropy loss](https://www.youtube.com/watch?v=6ArSys5qHAU)
+- [ ] (optional) [cross-entropy loss](https://www.youtube.com/watch?v=6ArSys5qHAU) ([notes](notes/11_cross_entropy.md))
 
 **self-check:** what is a weight? how does a network get better? what does softmax output?
 
