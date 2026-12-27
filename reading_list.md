@@ -37,7 +37,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 - [ ] [backpropagation](https://www.youtube.com/watch?v=Ilg3gGewQ5U) ([notes](notes/06_backpropagation.md))
 - [ ] (optional) [backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8) ([notes](notes/07_backprop_calculus.md))
 - [ ] (optional) code it: [Karpathy, micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0) ([notes](notes/08_micrograd.md))
-- [ ] (optional) [overfitting, bias and variance](https://www.youtube.com/watch?v=EuBBz3bI-aA)
+- [ ] (optional) [overfitting, bias and variance](https://www.youtube.com/watch?v=EuBBz3bI-aA) ([notes](notes/09_overfitting_bias_variance.md))
 - [ ] [softmax](https://www.youtube.com/watch?v=KpKog-L9veg)
 - [ ] (optional) [cross-entropy loss](https://www.youtube.com/watch?v=6ArSys5qHAU)
 
