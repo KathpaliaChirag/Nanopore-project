@@ -27,7 +27,7 @@ an MoE model contains many small neural networks (experts). only a few run for e
 
 ## stage 1: how a neural network learns
 
-- [ ] [what machine learning is](https://www.youtube.com/watch?v=Gv9_4yMHFhI)
+- [ ] [what machine learning is](https://www.youtube.com/watch?v=Gv9_4yMHFhI) ([notes](moe_notes.md#1-what-machine-learning-is-statquest))
 - [ ] [matrix as a transformation](https://www.youtube.com/watch?v=kYB8IZa5AuE)
 - [ ] [what a neural network is](https://www.youtube.com/watch?v=aircAruvnKk)
 - [ ] try it: [TensorFlow Playground](https://playground.tensorflow.org/), no code

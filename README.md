@@ -141,6 +141,7 @@ the code base is **llama.cpp**, an open-source engine for running language model
 Nanopore-project/
 â”œâ”€â”€ README.md              you are here
 â”œâ”€â”€ reading_list.md        MTP 2 study plan, stage by stage, with self-checks
+â”œâ”€â”€ moe_notes.md           notes per reading-list video, headings link to video timestamps
 â”œâ”€â”€ meeting_minutes.md     MTP 2 meeting notes (13 Oct kickoff, more to come)
 â”œâ”€â”€ meeting_images/        scans of sir's handwritten meeting notes
 â”œâ”€â”€ CLAUDE.md              guidance for the Claude Code assistant
