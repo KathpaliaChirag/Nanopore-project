@@ -2,7 +2,7 @@
 
 **one line:** to train a network, measure how wrong it is with one number (the cost), then repeatedly nudge every weight a little in whichever direction lowers that number.
 
-part of the [reading list](../reading_list.md), stage 1. video: [3Blue1Brown, gradient descent, how neural networks learn](https://www.youtube.com/watch?v=IHZwWFHWa-w) (21 min). previous: [03, what a neural network is](03_what_is_a_neural_network.md).
+part of the [reading list](../reading_list.md), stage 1. video: [3Blue1Brown, gradient descent, how neural networks learn](https://www.youtube.com/watch?v=IHZwWFHWa-w) (20 min). previous: [03, what a neural network is](03_what_is_a_neural_network.md).
 
 ---
 
@@ -108,7 +108,7 @@ blue = low cost, red = high. the walk follows the arrow at each step and ends in
 
 the video's one-sentence meaning of "a network learns": **it minimises a cost function.**
 
-**why a gradient and not "try each knob". (my addition, systems view.)** to learn the effect of knob #1 you would nudge it and re-evaluate the cost over all the data. that is one full evaluation per knob, so 13,002 evaluations per step. the gradient hands you all 13,002 effects at once. how it is computed that cheaply is the next-next note (backpropagation). for now, trust that it is a black box that returns the arrow.
+**why a gradient and not "try each knob". (my addition, systems view.)** to learn the effect of knob #1 you would nudge it and re-evaluate the cost over all the data. that is one full evaluation per knob, so about 13,002 evaluations per step. the gradient hands you all 13,002 effects at once. how it is computed that cheaply is the next-next note (backpropagation). for now, trust that it is a black box that returns the arrow.
 
 **why the activations must be smooth.** descent needs small changes in a knob to cause small changes in the cost, otherwise there is no slope to follow. that is why neurons hold a continuous number from 0 to 1 and not just on/off. (the video says this at 10:04.)
 

@@ -12,7 +12,7 @@ note 04's learning loop had one hard step: "compute the negative gradient", mean
 
 the brute force way: nudge weight 1, re-run the network on all the training data, see how the cost moved. then weight 2. and so on. that is 13,002 full evaluations **per step**. a real model has billions of weights. impossible.
 
-backpropagation gets all of them in about the cost of two passes (one forward, one backward). the trick is that the weights share most of their work: they all lie on chains that end in the same cost. compute the shared parts once, from the back.
+backpropagation gets all of them for a small constant multiple of one forward pass (one forward sweep plus one backward sweep, the backward one usually costing around 2x a forward pass, not sure, verify). the trick is that the weights share most of their work: they all lie on chains that end in the same cost. compute the shared parts once, from the back.
 
 **analogy.** a company makes a loss. the CEO asks the last team "how much of this is yours?", that team asks the team feeding it "how much of what you sent us caused it?", and so on back through the supply chain. one pass backwards and every team knows its share.
 
@@ -143,7 +143,7 @@ all that was for **one** image. if only the "2" were listened to, the network wo
 
 (four weights, three examples, made-up values. real: 13,002 columns, tens of thousands of rows.)
 
-## mini-batches: why training is noisy on purpose
+## mini-batches: why training is noisy
 
 averaging over every example, for every step, is too slow. so:
 

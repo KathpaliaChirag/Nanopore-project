@@ -137,7 +137,7 @@ int main(void) {
 
 i compiled and ran it. both lines print `(5, 2)`.
 
-the two views are the same arithmetic in a different order. the column view is the picture ("scale the arrows, add"). the row view is how the loops are usually written. systems note: the row view walks each row of a row-major array contiguously, which is why real code prefers it.
+the two views are the same arithmetic in a different order. the column view is the picture ("scale the arrows, add"). the row view is how the loops are usually written. systems note: the row view walks each row of a row-major array contiguously, which is one reason real code often prefers it.
 
 ## three more movements
 

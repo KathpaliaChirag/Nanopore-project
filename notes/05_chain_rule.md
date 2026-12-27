@@ -18,7 +18,7 @@ how do you get the rate of change through a whole chain? you do not redo calculu
 
 a **derivative** answers "how fast does one thing change when another changes?". on a graph it is the **slope of the tangent line**, the straight line that just touches the curve at one point.
 
-the video's setup: awesomeness = likes². at likes = 1.5, how fast is awesomeness changing?
+the video's setup: awesomeness = likes². (the point likes = 1.5 below is my pick.) how fast is awesomeness changing there?
 
 the **power rule** gives it without drawing: for `x²`, multiply by the power and lower the power by one. `x²` becomes `2x`. at 1.5 the slope is 3.
 
@@ -130,7 +130,7 @@ chain rule:
 
 ![intercept, residual, squared residual](../figures/fig_ml5_residual_chain.svg)
 
-my numbers (the video's are not in its transcript): observed weight 2, observed height 3. residual = 3 - (intercept + 2) = 1 - intercept. derivative = `2 × (1 - intercept) × (-1) = 2 × intercept - 2`. zero at **intercept = 1**, which is the video's answer too. at intercept 0 the slope is -2 (downhill, keep going right). at intercept 1 it is 0, the bottom. the code prints these slopes for intercepts 0, 1, 2: `-2, 0, +2`.
+my numbers (the video's are not in its transcript): observed weight 2, observed height 3. residual = 3 - (intercept + 2) = 1 - intercept. derivative = `2 × (1 - intercept) × (-1) = 2 × intercept - 2`. zero at **intercept = 1**, which is the video's answer too. at intercept 0 the slope is -2 (downhill, keep going right). at intercept 1 it is 0, the bottom. the code prints these slopes for intercepts 0, 1, 2: `-2, 0, +2` (the middle one may print as `-0`, same thing).
 
 the jammed version: `squared = (observed - intercept - weight)²`. stuff inside, outer step `2 × stuff`, inner step `-1`, derivative `2 × (observed - intercept - weight) × (-1)`. same thing.
 
