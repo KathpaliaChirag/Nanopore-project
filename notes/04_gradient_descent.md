@@ -249,4 +249,4 @@ try each question before reading the answer.
 
 this is my addition, not from the video. everything in this note is about **training**: choosing the 13,002 numbers. once that finishes, the numbers are fixed, and using the network is only the forward pass from note 03 (matrix, squish, matrix, squish). that use is called **inference**, and it is where your MTP 2 question lives: a mixture-of-experts model has an enormous number of trained weights, and at inference time you have to decide which of them to bring into fast memory, and when. nothing in this note is needed to run a model, but it explains where those weights came from, and why they are a large pile of numbers with no neat meaning you can read off.
 
-next in the reading list: the optional chain rule video, then [backpropagation](../reading_list.md), which is how step 3 of the learning loop computes the gradient.
+next in the reading list: the optional chain rule video ([05, the chain rule](05_chain_rule.md)), then [backpropagation](../reading_list.md), which is how step 3 of the learning loop computes the gradient.
