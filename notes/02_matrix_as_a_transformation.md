@@ -210,4 +210,4 @@ try each before reading the answer.
 
 this is my addition, not from the video, and it is simplified. a neural network (the next topic in stage 1) is built from layers, and the main operation inside a layer is a matrix multiplying a vector of numbers. so a layer is a transformation of space, and "the network's weights" are largely the numbers in those matrices. training a network means finding good numbers for the columns.
 
-next in the reading list: [what a neural network is](../reading_list.md). notes not written yet.
+next: [03, what a neural network is](03_what_is_a_neural_network.md).
