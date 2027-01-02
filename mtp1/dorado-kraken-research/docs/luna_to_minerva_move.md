@@ -50,3 +50,7 @@ the 18 raw signal files are downloading into `/home/chayanika/Niranjan/AMR_findi
 **third move, 02:14 to 02:21 IST (2027-01-03 luna time):** 224 files, about 34 GB (`move_cleanup.sh`, checksums matched): `chirag_K/results/s6plus/all.fastq` (same bytes as `cat results/per_pod5_fastq/*.fastq`) and the per-read `*output*.txt` files under `chirag_K/AccuracyDrift/runs` and `chirag_K/data/kraken_runs` (report and perf files stayed). luna then had 105 GB free. list of moved files: `cleanup.files` next to the script.
 
 to get them all back, run on luna: `cd ~ && rsync -a --files-from=chirag_K/move_to_minerva/cleanup.files chirag@minerva.cse.iitd.ac.in:luna_backup/ ./`
+
+**fourth move, 02:23 to 02:45 IST (2027-01-03 luna time):** 8725 files and links, about 88 GB (`move_all.sh`, checksums of all regular files matched): everything under `chirag_K/data/basecalled`, `chirag_K/AccuracyDrift/databases`, `chirag_K/results/per_pod5_fastq`, `chirag_K/results/eskape_aug`, `chirag_K/results/profiling`, `chirag_K/results/basecalling` and `chirag_K/tools/dorado`. symlinks stayed on luna. one root-owned file could not be read and stayed (`results/profiling/perf_hac_32t.data`). luna then had 189 GB free.
+
+**this means kraken2 and dorado runs on luna will not work until the needed folders are copied back.** all of them: `cd ~ && rsync -a --files-from=chirag_K/move_to_minerva/all.files chirag@minerva.cse.iitd.ac.in:luna_backup/ ./`. one folder: use the `rsync -aR` command above with its path.
