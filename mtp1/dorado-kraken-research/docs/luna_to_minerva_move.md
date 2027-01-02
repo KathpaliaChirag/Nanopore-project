@@ -46,3 +46,7 @@ the 18 raw signal files are downloading into `/home/chayanika/Niranjan/AMR_findi
 **downloads finished 09:35 IST:** all 18 files (286 GB) checksum-verified against the server. luna then had 64 GB free.
 
 **second move, same day, 20:19 to 20:27 IST:** `chirag_K/results/merged_pod5_profiling` (36 GB, 20 files) moved the same way (`move_merged.sh`, checksums matched). luna then had 99 GB free. mam asked to leave the other folders where they are for now.
+
+**third move, 02:14 to 02:21 IST (2027-01-03 luna time):** 224 files, about 34 GB (`move_cleanup.sh`, checksums matched): `chirag_K/results/s6plus/all.fastq` (same bytes as `cat results/per_pod5_fastq/*.fastq`) and the per-read `*output*.txt` files under `chirag_K/AccuracyDrift/runs` and `chirag_K/data/kraken_runs` (report and perf files stayed). luna then had 105 GB free. list of moved files: `cleanup.files` next to the script.
+
+to get them all back, run on luna: `cd ~ && rsync -a --files-from=chirag_K/move_to_minerva/cleanup.files chirag@minerva.cse.iitd.ac.in:luna_backup/ ./`
