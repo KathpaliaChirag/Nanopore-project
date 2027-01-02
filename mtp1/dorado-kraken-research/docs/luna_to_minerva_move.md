@@ -44,3 +44,5 @@ swap the path after `/./` for whichever folder you need.
 the 18 raw signal files are downloading into `/home/chayanika/Niranjan/AMR_finding_by_CB/crosslab_raw/` on luna (`queue.sh`, started 07:05 IST). progress is in `queue.log` and `status.txt` in that folder.
 
 **downloads finished 09:35 IST:** all 18 files (286 GB) checksum-verified against the server. luna then had 64 GB free.
+
+**second move, same day, 20:19 to 20:27 IST:** `chirag_K/results/merged_pod5_profiling` (36 GB, 20 files) moved the same way (`move_merged.sh`, checksums matched). luna then had 99 GB free. mam asked to leave the other folders where they are for now.
